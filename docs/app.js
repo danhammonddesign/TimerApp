@@ -2046,7 +2046,7 @@ const Trophy3D = {
     const T = THREE, finish = sticker.finish || "candy", shape = sticker.shape || "star";
     const holo = this.holoMaterial(), cache = {};
     const phys = (o) => new T.MeshPhysicalMaterial(Object.assign({ clearcoat: 1, clearcoatRoughness: 0.08 }, o));
-    const gold = phys({ color: 0xffb627, metalness: 1, roughness: 0.16 }), silver = phys({ color: 0xe8edf2, metalness: 1, roughness: 0.12 });
+    const gold = phys({ color: 0xffb627, metalness: 1, roughness: 0.08, envMapIntensity: 1.4 }), silver = phys({ color: 0xeef2f6, metalness: 1, roughness: 0.05, envMapIntensity: 1.4 });
     const onyx = phys({ color: 0x15171d, metalness: 0.2, roughness: 0.12 }), pearl = phys({ color: 0xfbfbff, roughness: 0.25 });
     const glass = phys({ color: 0xcfefff, metalness: 0.1, roughness: 0.02, transparent: true, opacity: 0.4, clearcoatRoughness: 0, envMapIntensity: 2.5, depthWrite: false });
     const metal = finish === "gold" ? gold : finish === "silver" ? silver : null, trim = finish === "gold" ? silver : gold;
@@ -2177,8 +2177,57 @@ const Trophy3D = {
       });
     }
     anim.push(t => { holo.uniforms.time.value = t; fig.position.y = 1.65 + Math.sin(t * 1.8) * 0.06; });
+    // holographic foil over everything: rainbow that sweeps with the angle, a bright sheen streak, and glitter that flashes
+    const foil = this.foilMaterial({ candy: 0.5, gold: 0.65, silver: 0.75, holo: 1.0 }[finish] || 0.6);
+    const parts = []; g.traverse(o => { if (o.isMesh && !(o.material && o.material.map) && !(o.material && o.material.isMeshBasicMaterial)) parts.push(o); });
+    for (const o of parts) {
+      const layer = o.isInstancedMesh ? new T.InstancedMesh(o.geometry, foil, o.count) : new T.Mesh(o.geometry, foil);
+      if (o.isInstancedMesh) layer.instanceMatrix = o.instanceMatrix;
+      layer.renderOrder = 2; o.add(layer);
+    }
+    anim.push(t => { foil.uniforms.time.value = t; });
     g.position.y = -1.55;
     return { group: g, update: t => anim.forEach(u => u(t)) };
+  },
+  /** additive "foil card" layer: everything depends on the viewing angle, so turning the prize makes it shimmer */
+  foilMaterial(strength) {
+    const T = THREE;
+    return new T.ShaderMaterial({
+      uniforms: { time: { value: 0 }, strength: { value: strength } },
+      transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+      polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
+      vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP;
+        void main() {
+          vec4 lp = vec4(position, 1.0); vec3 ln = normal;
+          #ifdef USE_INSTANCING
+            lp = instanceMatrix * lp; ln = mat3(instanceMatrix) * ln;
+          #endif
+          vec4 wp = modelMatrix * lp;
+          vN = normalize(mat3(modelMatrix) * ln); vV = normalize(cameraPosition - wp.xyz); vP = lp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }`,
+      fragmentShader: `uniform float time; uniform float strength; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+        vec3 hsv(float h, float s, float v) { vec3 k = clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); return v * mix(vec3(1.0), k, s); }
+        float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+        void main() {
+          vec3 n = normalize(vN), v = normalize(vV), r = reflect(-v, n);
+          float fres = pow(1.0 - max(dot(n, v), 0.0), 1.5);
+          // rainbow foil: the hue follows where the reflection points, so tilting sweeps the colors across the surface
+          // diagonal rainbow bands across the surface; they slide as the reflection angle changes
+          float phase = dot(vP, vec3(0.35, 0.55, 0.2)) * 1.8 + r.x * 1.5 + r.y * 1.1;
+          float stripe = pow(0.5 + 0.5 * sin(phase * 6.2831), 3.0);
+          vec3 rainbow = hsv(fract(phase * 0.5 + time * 0.02), 0.9, 1.0);
+          float foil = stripe * (0.35 + 0.6 * fres) + 0.25 * fres;
+          // a bright sheen streak that slides over the surface as it turns
+          float band = pow(max(dot(r, normalize(vec3(0.55, 0.35, 0.75))), 0.0), 36.0) * 1.3;
+          // glitter: tiny flecks, each tilted a little differently, flash when they catch the light
+          vec3 cell = floor(vP * 16.0); float rnd = hash(cell);
+          vec3 tilt = vec3(hash(cell + 1.3), hash(cell + 2.7), hash(cell + 4.1)) - 0.5;
+          float glit = step(0.55, rnd) * pow(max(dot(reflect(-v, normalize(n + tilt * 1.3)), normalize(vec3(0.2, 0.6, 0.8))), 0.0), 50.0) * 3.0;
+          vec3 col = (rainbow * foil + vec3(1.0) * band + vec3(1.0, 0.96, 0.88) * glit) * strength;
+          gl_FragColor = vec4(col, 1.0);
+        }`,
+    });
   },
   starShape(r1, r2, n) {
     const s2 = new THREE.Shape();
