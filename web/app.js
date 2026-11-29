@@ -2383,6 +2383,44 @@ class Session {
   stop() { this.finished = true; AudioEngine.rate = 1; AudioEngine.stopVoice(); AudioEngine.stopMusic(); }
 }
 
+// ============================================================ split-flap clock
+/** an old train-station style clock: each changed digit's top half flips down to show the next number */
+const FlapClock = {
+  el: null, cards: [], prev: null,
+  build(el) {
+    this.el = el; this.prev = null; el.innerHTML = "";
+    this.cards = [];
+    for (let i = 0; i < 3; i++) {       // minute : tens of seconds, seconds
+      if (i === 1) { const c = document.createElement("div"); c.className = "flap-colon"; c.innerHTML = "<i></i><i></i>"; el.appendChild(c); }
+      const d = document.createElement("div"); d.className = "flap";
+      d.innerHTML = '<div class="half top"><span></span></div><div class="half bottom"><span></span></div>';
+      el.appendChild(d); this.cards.push(d);
+    }
+  },
+  /** text like "1:05"; "hurry" turns the digits red */
+  set(text, hurry, instant) {
+    if (!this.el) return;
+    this.el.classList.toggle("hurry", !!hurry);
+    const [m, sec] = text.split(":"), digits = [String(m).slice(-1), sec[0], sec[1]];
+    const old = this.prev;
+    if (old && old.join("|") === digits.join("|")) return;
+    this.cards.forEach((card, i) => {
+      const was = old ? old[i] : null, now = digits[i];
+      if (was === now) return;
+      const top = card.querySelector(".top span"), bottom = card.querySelector(".bottom span");
+      card.querySelectorAll(".flip").forEach(f => f.remove());
+      if (instant || was == null) { top.textContent = now; bottom.textContent = now; return; }
+      // new digit appears behind the top half; old digit's top flips down, then the new bottom half swings into place
+      top.textContent = now;
+      const ft = document.createElement("div"); ft.className = "half top flip flip-top"; ft.innerHTML = `<span>${was}</span>`;
+      const fb = document.createElement("div"); fb.className = "half bottom flip flip-bottom"; fb.innerHTML = `<span>${now}</span>`;
+      card.appendChild(ft); card.appendChild(fb);
+      setTimeout(() => { bottom.textContent = now; ft.remove(); fb.remove(); }, 560);
+    });
+    this.prev = digits.slice();
+  },
+};
+
 // ============================================================ screens
 const $ = id => document.getElementById(id);
 const UI = {
@@ -2464,10 +2502,10 @@ const UI = {
     variants.advance(th);         // next time (after finishing or quitting) it's a different one
     mouthState.bx = null;
     const segs = $("segs"); segs.innerHTML = ZONES.map(() => '<div class="seg"><i></i></div>').join("");
-    $("bubbleRow").classList.toggle("side", th.timer !== "ring");
+    $("bubbleRow").classList.add("side");
     // the rocket cockpit gets the whole top of the screen; the narrator still reads each instruction
-    $("bubbleRow").hidden = th.timer === "rocket" || th.timer === "tube";
-    $("sideMascot").hidden = th.timer === "ring";
+    $("bubbleRow").hidden = false; $("sideMascot").hidden = false; $("zoneBubble").hidden = true;
+    FlapClock.build($("flapClock")); FlapClock.set(Math.floor(settings.duration / 60) + ":" + String(settings.duration % 60).padStart(2, "0"), false, true);
     $("zoneBubble").className = "bubble " + (th.timer === "ring" ? "tail-down" : "tail-left");
     this.onZone(true);
     this.show("brush");
@@ -2746,8 +2784,8 @@ $("resumeBtn").addEventListener("click", () => UI.resume());
 $("endBtn").addEventListener("click", () => { AudioEngine.play("tap"); UI.quit(); });
 // grown-ups: hold the time for 1.5 seconds to jump to the end and test the finale
 let holdTimer = null;
-$("pill").addEventListener("pointerdown", () => { holdTimer = setTimeout(() => { const s = UI.session; if (s && !s.finished) { s.elapsed = Math.max(s.elapsed, s.duration - 6); } }, 1500); });
-["pointerup", "pointerleave", "pointercancel"].forEach(ev => $("pill").addEventListener(ev, () => clearTimeout(holdTimer)));
+$("flapClock").addEventListener("pointerdown", () => { holdTimer = setTimeout(() => { const s = UI.session; if (s && !s.finished) { s.elapsed = Math.max(s.elapsed, s.duration - 6); } }, 1500); });
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => $("flapClock").addEventListener(ev, () => clearTimeout(holdTimer)));
 document.addEventListener("visibilitychange", () => { if (!document.hidden && UI.wakeLock === null && UI.screen === "brush") UI.requestWake(); });
 SFX.forEach(n => AudioEngine.load("sfx_" + n + ".wav"));
 document.addEventListener("pointerdown", () => AudioEngine.unlock(), { once: true });
@@ -2767,11 +2805,10 @@ function frame(nowMs) {
   } else if (UI.screen === "brush" && s) {
     const z = s.zone;
     $("segs").querySelectorAll(".seg i").forEach((el, i) => { el.style.width = (i < z ? 100 : i === z ? Math.max(s.zoneProgress * 100, 8) : 0) + "%"; });
-    if (s.theme.timer !== "ring") { const r = fitCanvas($("sideMascot")); drawMascot(r.ctx, 0, 0, Math.min(r.w, r.h / 1.15), { costume: s.theme.costume, mood: s.countdown ? "wow" : "happy", talking: AudioEngine.speaking, look: ZONES[z].look, brushing: true }, t); }
+    { const r = fitCanvas($("sideMascot")); drawMascot(r.ctx, 0, 0, Math.min(r.w, r.h / 1.15), { costume: s.theme.costume, mood: s.countdown ? "wow" : "happy", talking: AudioEngine.speaking, look: ZONES[z].look, brushing: true }, t); }
     const { ctx, w, h } = fitCanvas($("timerCanvas"));
-    const pillH = $("pill").offsetHeight || 58;
-    const below = s.theme.timer === "tube";      // time sits under the picture instead of over its bottom edge
-    const room = s.theme.timer === "ring" ? h : below ? h - pillH - 4 : h - pillH / 2;
+    // the time now lives in the split-flap clock at the top, so the timer picture gets all the room
+    const pillH = 0, room = h;
     let bottom;
     if (s.theme.timer === "ring") bottom = drawRing(ctx, w, room - pillH / 2, s, t);
     else if (s.theme.timer === "plinko") bottom = drawPlinko(ctx, w, room, s);
@@ -2781,9 +2818,8 @@ function frame(nowMs) {
     else if (s.theme.timer === "bricks") bottom = drawBrickTimer(ctx, w, room, s, t);
     else if (s.theme.timer === "tube") bottom = drawTubeTimer(ctx, w, room, s, t);
     else bottom = drawTiles(ctx, w, room, s, t);
-    const pill = $("pill"); pill.style.top = (below ? bottom + 8 : bottom - pillH / 2) + "px";
-    const left = Math.ceil(s.remaining); pill.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
-    pill.classList.toggle("hurry", s.remaining <= 10);
+    const left = Math.ceil(s.remaining);
+    FlapClock.set(Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"), s.remaining <= 10 && !s.finished);
     const m = fitCanvas($("mouthCanvas")); drawMouth(m.ctx, m.w, m.h, z, s.theme, t);
     if (!$("pauseSheet").hidden) { const p = fitCanvas($("pauseMascot")); drawMascot(p.ctx, 0, 0, Math.min(p.w, p.h / 1.15), { costume: s.theme.costume, mood: "wow" }, t); }
   } else if (UI.screen === "finale" && UI.finale) {

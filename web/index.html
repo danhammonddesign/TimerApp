@@ -83,7 +83,30 @@ button:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
 .seg { flex: 1; height: 12px; border-radius: 6px; background: var(--border); overflow: hidden; }
 .seg i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 6px; }
 #bubbleRow { flex: none; height: 78px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-#bubbleRow.side { justify-content: flex-start; }
+#bubbleRow.side { justify-content: space-between; }
+/* split-flap clock */
+.flapclock { display: flex; align-items: center; gap: 5px; padding: 7px 9px; border-radius: 16px; background: #0B1216;
+  box-shadow: 0 5px 0 var(--primary-lip), inset 0 0 0 2px rgba(255,255,255,0.06); cursor: default; }
+.flap-spacer { width: 72px; flex: none; }
+.flap { position: relative; width: 42px; height: 58px; perspective: 260px; font: 900 46px/1 var(--font); color: #F7F7F7; }
+.flap .half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; backface-visibility: hidden; }
+.flap .top { top: 0; border-radius: 8px 8px 0 0; background: linear-gradient(#34444E, #26343C); }
+.flap .bottom { bottom: 0; border-radius: 0 0 8px 8px; background: linear-gradient(#202D34, #1A252B); }
+.flap .half span { position: absolute; left: 0; right: 0; height: 200%; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.flap .top span { top: 0; }
+.flap .bottom span { bottom: 0; }
+.flap::after { content: ""; position: absolute; left: -1px; right: -1px; top: calc(50% - 1px); height: 2px; background: #0B1216; z-index: 5; }
+.flap::before { content: ""; position: absolute; left: -3px; top: calc(50% - 4px); width: 4px; height: 8px; border-radius: 2px; background: #4B5A63; z-index: 6; box-shadow: 43px 0 0 #4B5A63; }
+.flap .flip { z-index: 3; }
+.flap .flip-top { transform-origin: 50% 100%; animation: flapTop .28s ease-in forwards; }
+.flap .flip-bottom { transform-origin: 50% 0%; transform: rotateX(90deg); animation: flapBottom .28s ease-out .26s forwards; }
+@keyframes flapTop { to { transform: rotateX(-90deg); filter: brightness(.7); } }
+@keyframes flapBottom { to { transform: rotateX(0deg); } }
+.flap-colon { display: flex; flex-direction: column; gap: 10px; padding: 0 1px; }
+.flap-colon i { width: 7px; height: 7px; border-radius: 50%; background: #F7F7F7; }
+.flapclock.hurry .flap, .flapclock.hurry .flap-colon i { color: var(--red); }
+.flapclock.hurry .flap-colon i { background: var(--red); }
+@media (prefers-reduced-motion: reduce) { .flap .flip-top, .flap .flip-bottom { animation-duration: .01s; } }
 #sideMascot { width: 72px; height: 83px; flex: none; }
 #bubbleRow .bubble { max-width: 100%; }
 #timerWrap { position: relative; flex: 1; min-height: 0; }
@@ -196,11 +219,13 @@ button:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
     </div>
     <div id="bubbleRow">
       <canvas id="sideMascot"></canvas>
-      <div class="bubble" id="zoneBubble"></div>
+      <div class="flapclock" id="flapClock" aria-label="Time left"></div>
+      <div class="flap-spacer"></div>
+      <div class="bubble" id="zoneBubble" hidden></div>
     </div>
     <div id="timerWrap">
       <canvas id="timerCanvas"></canvas>
-      <div class="pill" id="pill">1:00</div>
+      <div class="pill" id="pill" hidden>1:00</div>
     </div>
     <canvas id="mouthCanvas"></canvas>
     <button class="btn outline" id="pauseBtn">Pause</button>
