@@ -1694,6 +1694,11 @@ function drawTubeTimer(ctx, w, h, sess, t) {
 }
 
 // ---- small pictures on the home screen theme tiles
+/** big white question mark with a soft shadow, for mystery previews */
+function drawMystery(ctx, w, h, y = 0.5, size = 0.5) {
+  ctx.font = `900 ${h * size}px Nunito, ui-rounded, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.fillText("?", w / 2, h * y + 3); ctx.fillStyle = "#fff"; ctx.fillText("?", w / 2, h * y);
+}
 function drawThemeIcon(ctx, w, h, theme, t) {
   if (theme.timer === "ring") { const s = Math.min(w / 1.05, h / 1.2); drawMascot(ctx, w / 2 - s / 2, h / 2 - s * 0.6, s, { costume: theme.costume }, t); return; }
   if (theme.timer === "plinko") {
@@ -1705,25 +1710,36 @@ function drawThemeIcon(ctx, w, h, theme, t) {
     }
     ctx.restore(); rrect(ctx, x, y, S, S, 14); ctx.lineWidth = 3; ctx.strokeStyle = P.border; ctx.stroke(); return;
   }
-  if (theme.timer === "tube") { drawMarbleTube(ctx, variants.current(theme), 2, 0, w - 4, h - 6, 33, 60, t); return; }
-  if (theme.timer === "bricks") { drawBrickBuild(ctx, variants.current(theme), 2, 0, w - 4, h - 6, 0.55, t, false); return; }
+  if (theme.timer === "tube") { drawMarbleTube(ctx, variants.current(theme), 2, 0, w - 4, h - 6, 0, 60, t); drawMystery(ctx, w, h, 0.5, 0.55); return; }
+  if (theme.timer === "bricks") { drawBrickBuild(ctx, variants.current(theme), 2, 0, w - 4, h - 6, 0, t, false); drawMystery(ctx, w, h, 0.44, 0.55); return; }
   if (theme.timer === "rocket") { drawCockpit(ctx, w, h, 0.4, t, { mini: true }); return; }
   if (theme.timer === "coloring") {
     let pw = w, ph = pw * 0.75; if (ph > h) { ph = h; pw = ph / 0.75; }
-    drawColoringPage(ctx, variants.current(theme), (w - pw) / 2, (h - ph) / 2 - 2, pw, ph - 4, 0.6, t, false); return;
+    // blank page with a crayon: the dinosaur stays a surprise
+    const x = (w - pw) / 2, y = (h - ph) / 2 - 2, cr = Math.min(22, pw * 0.1);
+    fillRR(ctx, x, y + 5, pw, ph - 4, cr, P.border); fillRR(ctx, x, y, pw, ph - 4, cr, PAPER);
+    ctx.font = `900 ${ph * 0.55}px Nunito, ui-rounded, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = P.green; ctx.fillText("?", w / 2 - pw * 0.08, y + (ph - 4) * 0.52);
+    drawCrayon(ctx, x + pw * 0.72, y + ph * 0.62, P.orange, shade(P.orange), t);
+    return;
   }
   if (theme.timer === "sandJar") {
     const pet = variants.current(theme), a = JARS[pet].aspect;
     let jw = w * 0.96, jh = jw / a; if (jh > h * 0.92) { jh = h * 0.92; jw = jh * a; }
-    drawSandJar(ctx, pet, { x: (w - jw) / 2, y: (h - jh) / 2, w: jw, h: jh }, theme.mystery ? 0.35 : 0.5, t, { show: theme.mystery ? 0 : 1 });
     if (theme.mystery) {
-      ctx.font = `900 ${h * 0.5}px Nunito, ui-rounded, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.fillText("?", w / 2, h * 0.38 + 3); ctx.fillStyle = "#fff"; ctx.fillText("?", w / 2, h * 0.38);
-    }
+      // just a heap of rainbow sand and a question mark: no hint of the animal's shape
+      const bx = w / 2, by = h * 0.86, bw = w * 0.42;
+      for (let k = 3; k >= 0; k--) {
+        const top = by - (k + 1) * h * 0.06;
+        ctx.beginPath(); ctx.moveTo(bx - bw, by); ctx.quadraticCurveTo(bx - bw * 0.5, top - h * 0.02, bx, top - h * 0.05);
+        ctx.quadraticCurveTo(bx + bw * 0.5, top - h * 0.02, bx + bw, by); ctx.closePath(); ctx.fillStyle = RAINBOW[k]; ctx.fill();
+      }
+      drawMystery(ctx, w, h, 0.36, 0.52);
+    } else drawSandJar(ctx, pet, { x: (w - jw) / 2, y: (h - jh) / 2, w: jw, h: jh }, 0.5, t, {});
     return;
   }
-  // tiles: 3x3, half flipped, part of the cat showing
-  const S = Math.min(w, h), x = (w - S) / 2, y = (h - S) / 2, tl = S / 3, shown = [1, 3, 4, 8], pic = petPicture(variants.current(theme), S, S), dpr = pic.width / S;
+  // tiles: 3x3, all still face down, so the pet stays a secret
+  const S = Math.min(w, h), x = (w - S) / 2, y = (h - S) / 2, tl = S / 3, shown = [], pic = petPicture(variants.current(theme), S, S), dpr = pic.width / S;
   ctx.save(); rrect(ctx, x, y, S, S, 14); ctx.clip(); ctx.fillStyle = P.card; ctx.fillRect(x, y, S, S);
   for (const i of shown) ctx.drawImage(pic, (i % 3) * tl * dpr, Math.floor(i / 3) * tl * dpr, tl * dpr, tl * dpr, x + (i % 3) * tl, y + Math.floor(i / 3) * tl, tl, tl);
   for (let i = 0; i < 9; i++) if (!shown.includes(i)) drawTileCover(ctx, theme, i + Math.floor(i / 3) * 2, x + (i % 3 + 0.5) * tl, y + (Math.floor(i / 3) + 0.5) * tl, tl - 4, 1, 0, 15, 7, 2.5);
@@ -2467,7 +2483,7 @@ const UI = {
     if (th.mystery) return th.id === "ocean" ? "Guess the sea creature hiding in the sand!" : "Guess the animal hiding in the sand!";
     if (th.timer === "sandJar" && list.length > 1) return `Fill the ${VARIANT_NAMES[variants.current(th)].toLowerCase()} jar with rainbow sand!`;
     if (th.timer === "tiles") return `Flip the tiles to find secret pet #${variants.index(th) + 1}!`;
-    if (th.timer === "coloring") return `Let's color in the ${DINOS[variants.current(th)].name}!`;
+    if (th.timer === "coloring") return "Which dinosaur will you color in?";
     return th.tagline;
   },
   pickTheme(t) {
