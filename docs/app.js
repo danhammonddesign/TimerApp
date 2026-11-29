@@ -27,7 +27,7 @@ const THEMES = [
     bg: ["#131F3A", "#241650"], primary: P.blue, lip: P.blueLip, light: "#6FE3FF", text: "#FFFFFF",
     shapes: [P.yellow, P.blue, P.purple, "#FFFFFF"], finale: "Mission complete!",
     stickers: S("space", [["🌙","Moon Buddy","common"],["⭐️","Super Star","common"],["☄️","Comet Zoom","common"],["🛸","Flying Saucer","rare"],["👽","Alien Pal","rare"],["🌌","Galaxy Swirl","legendary"]]) },
-  { id: "ocean", name: "Ocean Dive", tagline: "Fill the crab with rainbow sand!", costume: "snorkel", timer: "sandJar", jarPets: ["crab", "turtle", "fish"],
+  { id: "ocean", name: "Ocean Dive", tagline: "Fill the crab with rainbow sand!", costume: "snorkel", timer: "sandJar", jarPets: ["crab", "turtle", "fish"], mystery: true,
     bg: ["#0C6FA8", "#073A63"], primary: P.yellow, lip: P.yellowLip, light: "#FFE46B", text: "#5A3D00",
     shapes: ["#FFFFFF", "#6FE3FF", P.yellow], finale: "Crab full!",
     stickers: S("ocean", [["🐚","Shiny Shell","common"],["🦀","Snappy Crab","common"],["🐢","Turtle Pal","common"],["🐬","Dolphin Flip","rare"],["🐙","Octo Hugs","rare"],["🐳","Whale King","legendary"]]) },
@@ -2464,7 +2464,7 @@ const UI = {
   },
   tagline(th) {
     const list = variants.list(th);
-    if (th.mystery) return "Guess the animal hiding in the sand!";
+    if (th.mystery) return th.id === "ocean" ? "Guess the sea creature hiding in the sand!" : "Guess the animal hiding in the sand!";
     if (th.timer === "sandJar" && list.length > 1) return `Fill the ${VARIANT_NAMES[variants.current(th)].toLowerCase()} jar with rainbow sand!`;
     if (th.timer === "tiles") return `Flip the tiles to find secret pet #${variants.index(th) + 1}!`;
     if (th.timer === "coloring") return `Let's color in the ${DINOS[variants.current(th)].name}!`;
