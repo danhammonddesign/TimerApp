@@ -125,6 +125,13 @@ const rewards = {
     store.set("counts", this.counts);
     return pick;
   },
+  /** add this exact prize to the collection (the one the wheel landed on) */
+  give(st) {
+    this.lastWasNew = !this.counts[st.id];
+    this.counts[st.id] = (this.counts[st.id] || 0) + 1;
+    store.set("counts", this.counts);
+    return st;
+  },
   /** call once when a brush is finished: keeps the daily streak going */
   brushed() {
     const today = this.dayNum(Date.now());
@@ -1992,7 +1999,15 @@ function drawPrizeWheel(ctx, w, h, f, th, t) {
     ctx.save(); ctx.rotate(a0 + SEG / 2);
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.font = `${R * 0.2}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-    ctx.save(); ctx.translate(R * 0.7, 0); ctx.rotate(Math.PI / 2); ctx.fillText(kind === "grand" ? "👑" : kind === "show" ? "🎬" : f.icons[i % f.icons.length], 0, 0); ctx.restore();
+    const seg = f.segments[i];
+    ctx.save(); ctx.translate(R * 0.7, 0); ctx.rotate(Math.PI / 2);
+    const fin = seg.sticker && seg.sticker.finish;
+    if (fin === "gold" || fin === "silver" || fin === "holo") {
+      const disc = fin === "gold" ? ["#FFE27A", "#E0A905"] : fin === "silver" ? ["#FFFFFF", "#AEB9C2"] : ["#FFC2E8", "#8FD3FF"];
+      const dg = ctx.createLinearGradient(-R * 0.14, -R * 0.14, R * 0.14, R * 0.14); dg.addColorStop(0, disc[0]); dg.addColorStop(1, disc[1]);
+      circ(ctx, 0, 0, R * 0.15, "rgba(0,0,0,0.25)"); ctx.beginPath(); ctx.arc(0, -2, R * 0.15, 0, Math.PI * 2); ctx.fillStyle = dg; ctx.fill();
+    }
+    ctx.fillText(seg.icon, 0, 0); ctx.restore();
     ctx.font = `900 ${R * 0.085}px Nunito, ui-rounded, system-ui, sans-serif`; ctx.fillStyle = kind === "grand" ? "#5A3D00" : "rgba(255,255,255,0.95)";
     ctx.save(); ctx.translate(R * 0.42, 0); ctx.rotate(Math.PI / 2); ctx.fillText(kind === "grand" ? "GRAND" : kind === "show" ? "SHOW" : "TROPHY", 0, 0); ctx.restore();
     ctx.restore();
@@ -2023,8 +2038,8 @@ function drawPrizeWheel(ctx, w, h, f, th, t) {
 
 // ---- 3D prize shows (three.js)
 const SHOWS = [
-  { id: "rocket", title: "Rocket launch!" }, { id: "disco", title: "Disco party!" },
-  { id: "fireworks", title: "Fireworks show!" }, { id: "robot", title: "Robot dance!" },
+  { id: "rocket", title: "Rocket launch!", icon: "🚀" }, { id: "disco", title: "Disco party!", icon: "🪩" },
+  { id: "fireworks", title: "Fireworks show!", icon: "🎆" }, { id: "robot", title: "Robot dance!", icon: "🕺" },
 ];
 const Show3D = {
   renderer: null, scene: null, camera: null, update: null, t0: 0,
@@ -2722,7 +2737,14 @@ const UI = {
     const th = this.session.theme, A = AudioEngine;
     A.play("whoosh");
     f.phase = "wheel"; f.wheelT = performance.now() / 1000;
-    f.icons = th.stickers.filter(x => x.rarity !== "legendary").map(x => x.emoji);
+    // every space on the wheel is a real prize: trophies you don't have yet come first, then shows you haven't just seen
+    const regular = th.stickers.filter(x => x.rarity !== "legendary"), legend = th.stickers.find(x => x.rarity === "legendary");
+    const trophies = [...shuffle(regular.filter(x => !rewards.counts[x.id])), ...shuffle(regular.filter(x => rewards.counts[x.id]))];
+    const lastShow = store.get("lastShow", -1), shows = [...shuffle(SHOWS.filter((x, i) => i !== lastShow)), SHOWS[lastShow] || SHOWS[0]];
+    let ti = 0, si = 0;
+    f.segments = WHEEL_SEGMENTS.map(kind => kind === "grand" ? { kind, sticker: legend, icon: legend.emoji }
+      : kind === "show" ? (s2 => ({ kind, show: s2, icon: s2.icon }))(shows[si++ % shows.length])
+      : (st => ({ kind, sticker: st, icon: st.emoji }))(trophies[ti++ % trophies.length]));
     f.wheel = { rot: -SEG / 2, spinT: null, done: false, dir: 1 };
     $("badge").hidden = true; $("badge").className = ""; $("showCanvas").hidden = true;
     $("finaleTitle").textContent = "Swipe to spin!";
@@ -2741,6 +2763,7 @@ const UI = {
     if (kind === "show" && !Show3D.available()) kind = "sticker";
     const options = WHEEL_SEGMENTS.map((k, i) => k === kind ? i : -1).filter(i => i >= 0);
     const seg = options[Math.floor(Math.random() * options.length)];
+    W.prize = f.segments[seg];
     // final angle puts that segment under the pointer, a little off-center so it looks natural
     const want = -((seg + 0.5 + (Math.random() - 0.5) * 0.6) * SEG);
     const turns = Math.round(5 + strength * 2), twoPi = Math.PI * 2;
@@ -2752,7 +2775,7 @@ const UI = {
     $("finaleTitle").textContent = "Spinning…";
     A.play("whoosh"); buzz(25);
     // save the prize right away so it isn't lost if they leave mid-spin
-    if (kind !== "show") { f.sticker = rewards.award(th, kind === "grand"); f.isNew = rewards.lastWasNew; f.jackpot = kind === "grand"; }
+    if (kind !== "show") { f.sticker = rewards.give(W.prize.sticker); f.isNew = rewards.lastWasNew; f.jackpot = kind === "grand"; }
   },
   updateWheel(t) {
     const f = this.finale; if (!f || f.phase !== "wheel") return;
@@ -2787,8 +2810,7 @@ const UI = {
   startShow() {
     const f = this.finale; if (!f || f.phase !== "wheel") return;
     const A = AudioEngine, th = this.session.theme;
-    const last = store.get("lastShow", -1), idx = (last + 1 + Math.floor(Math.random() * (SHOWS.length - 1))) % SHOWS.length;
-    const show = SHOWS[idx]; store.set("lastShow", idx);
+    const show = (f.wheel.prize && f.wheel.prize.show) || SHOWS[0]; store.set("lastShow", SHOWS.indexOf(show));
     const canvas = $("showCanvas"); canvas.hidden = false;
     if (!Show3D.start(show.id, canvas, performance.now() / 1000)) {      // no 3D on this device: give a sticker instead
       canvas.hidden = true; f.sticker = rewards.award(th, false); f.isNew = rewards.lastWasNew; f.jackpot = false; this.reveal(); return;
