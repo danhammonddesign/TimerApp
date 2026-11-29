@@ -27,9 +27,9 @@ const THEMES = [
     bg: ["#131F3A", "#241650"], primary: P.blue, lip: P.blueLip, light: "#6FE3FF", text: "#FFFFFF",
     shapes: [P.yellow, P.blue, P.purple, "#FFFFFF"], finale: "Mission complete!",
     stickers: S("space", [["🌙","Moon Buddy","common"],["⭐️","Super Star","common"],["☄️","Comet Zoom","common"],["🛸","Flying Saucer","rare"],["👽","Alien Pal","rare"],["🌌","Galaxy Swirl","legendary"]]) },
-  { id: "ocean", name: "Ocean Dive", tagline: "Fill the crab with rainbow sand!", costume: "snorkel", timer: "sandJar", jarPets: ["crab", "turtle", "fish"], mystery: true,
-    bg: ["#0C6FA8", "#073A63"], primary: P.yellow, lip: P.yellowLip, light: "#FFE46B", text: "#5A3D00",
-    shapes: ["#FFFFFF", "#6FE3FF", P.yellow], finale: "Crab full!",
+  { id: "ocean", name: "Block Drop", tagline: "What picture will the blocks build?", costume: "headphones", timer: "blocks",
+    bg: ["#232A66", "#10143A"], primary: P.yellow, lip: P.yellowLip, light: "#FFE46B", text: "#5A3D00",
+    shapes: [P.yellow, P.blue, P.pink, P.green], finale: "Picture complete!",
     stickers: S("ocean", [["🐚","Shiny Shell","common"],["🦀","Snappy Crab","common"],["🐢","Turtle Pal","common"],["🐬","Dolphin Flip","rare"],["🐙","Octo Hugs","rare"],["🐳","Whale King","legendary"]]) },
   { id: "dino", name: "Dino Stomp", tagline: "Color in the dinosaur!", costume: "dinoHood", timer: "coloring",
     bg: ["#1E3B1A", "#10230D"], primary: P.green, lip: P.greenLip, light: "#A6F04A", text: "#FFFFFF",
@@ -48,7 +48,7 @@ const PICTURES = ["cat", "dog", "bunny", "panda", "fox", "frog"];
 const VARIANT_NAMES = { cat: "Kitty", dog: "Puppy", shark: "Shark", crab: "Crab", bunny: "Bunny", owl: "Owl", turtle: "Turtle", bear: "Bear", fish: "Fish" };
 /** which jar animal / hidden picture each theme uses next; they take turns */
 const variants = {
-  list(theme) { return theme.timer === "sandJar" ? theme.jarPets : theme.timer === "tiles" ? PICTURES : theme.timer === "coloring" ? DINO_ORDER : theme.timer === "bricks" ? BUILD_ORDER : theme.timer === "tube" ? TUBE_ORDER : []; },
+  list(theme) { return theme.timer === "sandJar" ? theme.jarPets : theme.timer === "tiles" ? PICTURES : theme.timer === "coloring" ? DINO_ORDER : theme.timer === "bricks" ? BUILD_ORDER : theme.timer === "tube" ? TUBE_ORDER : theme.timer === "blocks" ? BLOCK_ORDER : []; },
   index(theme) { const l = this.list(theme); return l.length ? (store.get("variant." + theme.id, 0) % l.length + l.length) % l.length : 0; },
   current(theme) { return this.list(theme)[this.index(theme)]; },
   advance(theme) { if (this.list(theme).length) store.set("variant." + theme.id, this.index(theme) + 1); },
@@ -405,6 +405,10 @@ function costumeFront(ctx, c, t) {
     ctx.save(); ctx.translate(100, -4); ctx.scale(Math.cos(t * 18) || 0.01, 1);
     ell(ctx, -15, 0, 15, 5, P.green); ell(ctx, 15, 0, 15, 5, P.purple); ctx.restore();
     circ(ctx, 100, -4, 4.5, P.yellow);
+  } else if (c === "headphones") {
+    ctx.lineWidth = 12; ctx.lineCap = "round"; ctx.strokeStyle = "#2B3440";
+    ctx.beginPath(); ctx.arc(100, 96, 84, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); ctx.lineCap = "butt";
+    for (const x of [18, 182]) { fillRR(ctx, x - 15, 78, 30, 48, 12, "#2B3440"); fillRR(ctx, x - 11, 84, 22, 36, 9, P.yellow); circ(ctx, x, 102, 5, P.yellowLip); }
   } else if (c === "hardHat") {
     halfDome(ctx, 42, 4, 116, 54, P.yellow);
     ctx.fillStyle = P.yellowLip; ctx.fillRect(93, 2, 14, 52); fillRR(ctx, 93, 0, 14, 10, 4, P.yellowLip);
@@ -1693,6 +1697,141 @@ function drawTubeTimer(ctx, w, h, sess, t) {
   return h - 8;
 }
 
+// ---- Block Drop: falling four-square blocks fill the whole well and make a pixel picture
+const BLOCK_COLORS = { R: "#FF4B4B", O: "#FF9A0A", Y: "#FFD23D", G: "#5BCB0C", T: "#2EC4B6", B: "#1FB2F5", P: "#9B6BFF", K: "#FF7AC6",
+  W: "#FFFFFF", D: "#2B3440", N: "#A9713F", S: "#8FD3FF", L: "#CDEBFF", V: "#24306B", M: "#C04BD9" };
+const BLOCK_PICS = {
+  rainbow: ["SSSSSSSSSS", "SSRRRRRRSS", "SRROOOORRS", "RROOYYOORR", "ROOYGGYOOR", "ROYGBBGYOR", "OYGBPPBGYO", "OYGBSSBGYO",
+    "YGBPSSPBGY", "YGBSSSSBGY", "WWWSSSSWWW", "WWWWSSWWWW", "GGGGGGGGGG", "GGGGGGGGGG"],
+  heart: ["LLLLLLLLLL", "LRRRLLRRRL", "RRWRRRRRRR", "RWRRRRRRRR", "RRRRRRRRRR", "RRRRRRRRRR", "LRRRRRRRRL", "LLRRRRRRLL",
+    "LLLRRRRLLL", "LLLLRRLLLL", "LLLLLLLLLL", "GGGGGGGGGG", "GYGGKGGPGG", "GGGGGGGGGG"],
+  smiley: ["SSSSSSSSSS", "SSSYYYYSSS", "SSYYYYYYSS", "SYYDYYDYYS", "SYYDYYDYYS", "SYYYYYYYYS", "SYDYYYYDYS", "SYYDDDDYYS",
+    "SSYYYYYYSS", "SSSYYYYSSS", "SSSSSSSSSS", "GGGGGGGGGG", "NNNNNNNNNN", "NNNNNNNNNN"],
+  rocket: ["VVVVVWVVVV", "VVVVRRVVVV", "VWVRRRRVVV", "VVVWWWWVVV", "VVVWBBWVVW", "VVVWBBWVVV", "VVVWWWWVVV", "VVRWWWWRVV",
+    "VRRWWWWRRV", "VRRDDDDRRV", "VVVOYYOVVV", "VVVVOOVVVV", "VWVVVVVVWV", "VVVVVVVVVV"],
+  cat: ["PPPPPPPPPP", "POPPPPPPOP", "POOPPPPOOP", "POOOOOOOOP", "OODDOODDOO", "OOWDOOWDOO", "OOOOKKOOOO", "OOOODDOOOO",
+    "ODOOOOOODO", "POOODDOOOP", "PPOOOOOOPP", "PPPOOOOPPP", "MMMMMMMMMM", "MMMMMMMMMM"],
+};
+const BLOCK_ORDER = ["rainbow", "heart", "smiley", "rocket", "cat"];
+const BLOCK_W = 10, BLOCK_H = 14;
+const blockPlans = {};
+/** every rotation of the seven four-square shapes, as [col,row] offsets from the piece's lowest-left square */
+const TETRO_ORIENTS = (() => {
+  const base = [[[0,0],[1,0],[2,0],[3,0]], [[0,0],[1,0],[0,1],[1,1]], [[0,0],[1,0],[2,0],[1,1]], [[0,0],[1,0],[1,1],[2,1]],
+    [[1,0],[2,0],[0,1],[1,1]], [[0,0],[1,0],[2,0],[0,1]], [[0,0],[1,0],[2,0],[2,1]]];
+  const out = [], seen = new Set();
+  for (const shape of base) {
+    let cells = shape;
+    for (let k = 0; k < 4; k++) {
+      cells = cells.map(([c, r]) => [r, -c]);
+      const a = cells.slice().sort((p, q) => p[1] - q[1] || p[0] - q[0])[0];
+      const norm = cells.map(([c, r]) => [c - a[0], r - a[1]]).sort((p, q) => p[1] - q[1] || p[0] - q[0]);
+      const key = JSON.stringify(norm); if (!seen.has(key)) { seen.add(key); out.push(norm); }
+    }
+  }
+  return out;
+})();
+/** plan a gap-free stack: fill the well bottom-up so every piece rests on what's below it (so it can drop straight in) */
+function blockPlan(id) {
+  if (blockPlans[id]) return blockPlans[id];
+  const W = BLOCK_W, H = BLOCK_H;
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const rnd = seeded(id.length * 977 + attempt * 31 + 7), owner = new Array(W * H).fill(-1), pieces = [];
+    let nodes = 0;
+    const solve = () => {
+      if (++nodes > 40000) return false;
+      const first = owner.indexOf(-1); if (first < 0) return true;
+      const c0 = first % W, r0 = Math.floor(first / W);
+      for (const o of shuffle(TETRO_ORIENTS.slice(), rnd)) {
+        const cells = o.map(([dc, dr]) => [c0 + dc, r0 + dr]);
+        if (cells.some(([c, r]) => c < 0 || c >= W || r >= H || owner[r * W + c] !== -1)) continue;
+        // every square must sit on the floor, a placed block, or another square of this same piece
+        const has = (c, r) => cells.some(q => q[0] === c && q[1] === r);
+        if (cells.some(([c, r]) => r > 0 && owner[(r - 1) * W + c] === -1 && !has(c, r - 1))) continue;
+        const idx = pieces.length; cells.forEach(([c, r]) => owner[r * W + c] = idx); pieces.push(cells);
+        if (solve()) return true;
+        pieces.pop(); cells.forEach(([c, r]) => owner[r * W + c] = -1);
+      }
+      return false;
+    };
+    if (solve()) {
+      const pic = BLOCK_PICS[id], drift = seeded(id.length * 13 + 5);
+      const list = pieces.map(cells => ({ cells, colors: cells.map(([c, r]) => BLOCK_COLORS[pic[H - 1 - r][c]] || "#888"),
+        minR: Math.min(...cells.map(q => q[1])), dx: Math.round((drift() - 0.5) * 6) }));
+      return (blockPlans[id] = { W, H, owner, pieces: list });
+    }
+  }
+  return null;
+}
+function drawBlockCell(ctx, x, y, s, color) {
+  ctx.fillStyle = color; ctx.fillRect(x, y, s, s);
+  const b = Math.max(2, s * 0.14);
+  ctx.fillStyle = "rgba(255,255,255,0.38)"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + s, y); ctx.lineTo(x + s - b, y + b); ctx.lineTo(x + b, y + b); ctx.lineTo(x + b, y + s - b); ctx.lineTo(x, y + s); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.moveTo(x + s, y); ctx.lineTo(x + s, y + s); ctx.lineTo(x, y + s); ctx.lineTo(x + b, y + s - b); ctx.lineTo(x + s - b, y + s - b); ctx.lineTo(x + s - b, y + b); ctx.closePath(); ctx.fill();
+}
+/** `e` seconds of `duration`; returns how many pieces have landed */
+function drawBlockDrop(ctx, id, x, y, w, h, e, duration, t, live = true) {
+  const plan = blockPlan(id); if (!plan) return 0;
+  const { W, H, pieces } = plan, N = pieces.length, cr = Math.min(20, w * 0.08);
+  const cell = Math.floor(Math.min((w - 16) / W, (h - 16) / H)), bw = cell * W, bh = cell * H;
+  const ox = x + (w - bw) / 2, oy = y + (h - bh) / 2;
+  fillRR(ctx, ox - 8, oy - 8 + 5, bw + 16, bh + 16, cr, P.border); fillRR(ctx, ox - 8, oy - 8, bw + 16, bh + 16, cr, "#0E171B");
+  ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, bw, bh); ctx.clip();
+  ctx.strokeStyle = "rgba(255,255,255,0.05)"; ctx.lineWidth = 1;
+  for (let c = 1; c < W; c++) { ctx.beginPath(); ctx.moveTo(ox + c * cell, oy); ctx.lineTo(ox + c * cell, oy + bh); ctx.stroke(); }
+  for (let r = 1; r < H; r++) { ctx.beginPath(); ctx.moveTo(ox, oy + r * cell); ctx.lineTo(ox + bw, oy + r * cell); ctx.stroke(); }
+  const finish = duration * 0.985, gap = finish / N, fall = Math.min(1.1, Math.max(0.45, gap * 1.3));
+  const px = (c) => ox + c * cell, py = (r) => oy + (H - 1 - r) * cell;
+  let landed = 0;
+  const rowDone = new Array(H).fill(0);
+  for (let i = 0; i < N; i++) {
+    const pc = pieces[i], land = (i + 1) * gap, start = land - fall;
+    if (e < start) break;
+    let dRows = 0, dCols = 0;
+    if (e < land) {          // still falling: drop a row at a time, sliding sideways into its column on the way
+      const u = (e - start) / fall, startRows = H - pc.minR + 1;
+      dRows = Math.ceil(startRows * (1 - u));
+      dCols = Math.round(pc.dx * Math.max(0, 1 - u * 1.8));
+      if (pc.cells.some(([c]) => c + dCols < 0 || c + dCols >= W)) dCols = 0;
+    } else { landed++; pc.cells.forEach(([, r]) => rowDone[r] = Math.max(rowDone[r], land)); }
+    pc.cells.forEach(([c, r], k) => drawBlockCell(ctx, px(c + dCols), py(r + dRows), cell, pc.colors[k]));
+    // dark seams between different pieces, so you can see each block
+    ctx.strokeStyle = "rgba(0,0,0,0.38)"; ctx.lineWidth = 1.6;
+    pc.cells.forEach(([c, r]) => {
+      const X = px(c + dCols), Y = py(r + dRows), same = (cc, rr) => pc.cells.some(q => q[0] === cc && q[1] === rr);
+      ctx.beginPath();
+      if (!same(c, r + 1)) { ctx.moveTo(X, Y); ctx.lineTo(X + cell, Y); }
+      if (!same(c, r - 1)) { ctx.moveTo(X, Y + cell); ctx.lineTo(X + cell, Y + cell); }
+      if (!same(c - 1, r)) { ctx.moveTo(X, Y); ctx.lineTo(X, Y + cell); }
+      if (!same(c + 1, r)) { ctx.moveTo(X + cell, Y); ctx.lineTo(X + cell, Y + cell); }
+      ctx.stroke();
+    });
+    const since = e - land;
+    if (since >= 0 && since < 0.18) { ctx.globalAlpha = 0.6 * (1 - since / 0.18); pc.cells.forEach(([c, r]) => { ctx.fillStyle = "#fff"; ctx.fillRect(px(c), py(r), cell, cell); }); ctx.globalAlpha = 1; }
+  }
+  // a row glows for a moment when it's completely filled
+  if (live) for (let r = 0; r < H; r++) {
+    if (!rowDone[r]) continue;
+    const full = plan.owner.slice(r * W, r * W + W).every(idx => idx < landed);
+    if (!full) continue;
+    const done = Math.max(...plan.owner.slice(r * W, r * W + W).map(idx => (idx + 1) * gap)), since = e - done;
+    if (since >= 0 && since < 0.6) {
+      const k = since / 0.6, sx = ox + bw * k;
+      const g = ctx.createLinearGradient(sx - cell * 3, 0, sx + cell, 0);
+      g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.8, "rgba(255,255,255,0.65)"); g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g; ctx.fillRect(ox, py(r), bw, cell);
+    }
+  }
+  ctx.restore();
+  return landed;
+}
+function drawBlockTimer(ctx, w, h, sess, t) {
+  const landed = drawBlockDrop(ctx, sess.pet, 0, 0, w, h - 6, sess.elapsed, sess.duration, t);
+  if (landed > (sess.landed || 0)) { AudioEngine.playQuiet("clack", 0.1); buzz(6); }
+  sess.landed = landed;
+  return h - 6;
+}
+
 // ---- small pictures on the home screen theme tiles
 /** big white question mark with a soft shadow, for mystery previews */
 function drawMystery(ctx, w, h, y = 0.5, size = 0.5) {
@@ -1709,6 +1848,12 @@ function drawThemeIcon(ctx, w, h, theme, t) {
       for (let c = 0; c < n; c++) drawMarble(ctx, x + x0 + c * d, y + yy, d / 2, Math.floor(rnd() * 7));
     }
     ctx.restore(); rrect(ctx, x, y, S, S, 14); ctx.lineWidth = 3; ctx.strokeStyle = P.border; ctx.stroke(); return;
+  }
+  if (theme.timer === "blocks") {     // a few blocks at the bottom of the well + question mark (no spoilers)
+    const id = variants.current(theme), plan = blockPlan(id);
+    if (plan) { const keep = plan.pieces.slice(0, 7); const save = plan.pieces; plan.pieces = keep;
+      drawBlockDrop(ctx, id, 2, 0, w - 4, h - 4, 1e6, 1, t, false); plan.pieces = save; }
+    drawMystery(ctx, w, h, 0.4, 0.55); return;
   }
   if (theme.timer === "tube") { drawMarbleTube(ctx, variants.current(theme), 2, 0, w - 4, h - 6, 0, 60, t); drawMystery(ctx, w, h, 0.5, 0.55); return; }
   if (theme.timer === "bricks") { drawBrickBuild(ctx, variants.current(theme), 2, 0, w - 4, h - 6, 0, t, false); drawMystery(ctx, w, h, 0.44, 0.55); return; }
@@ -2833,6 +2978,7 @@ function frame(nowMs) {
     else if (s.theme.timer === "rocket") bottom = drawRocketTimer(ctx, w, room, s, t);
     else if (s.theme.timer === "bricks") bottom = drawBrickTimer(ctx, w, room, s, t);
     else if (s.theme.timer === "tube") bottom = drawTubeTimer(ctx, w, room, s, t);
+    else if (s.theme.timer === "blocks") bottom = drawBlockTimer(ctx, w, room, s, t);
     else bottom = drawTiles(ctx, w, room, s, t);
     const left = Math.ceil(s.remaining);
     FlapClock.set(Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"), s.remaining <= 10 && !s.finished);
