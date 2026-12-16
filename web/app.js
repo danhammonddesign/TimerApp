@@ -15,7 +15,7 @@ const THEMES = [
     bg: ["#1B2A4A", "#0F1830"], primary: P.red, lip: P.redLip, light: "#FF9A9A", text: "#FFFFFF",
     shapes: [P.red, P.yellow, P.blue, P.green], finale: "Board full!",
     stickers: S("marble", [["🎱","Eight Ball","common"],["🎯","Bullseye","common"],["🪀","Yo-yo","common"],["🔮","Crystal Orb","rare"],["🧿","Lucky Eye","rare"],["💎","Diamond Marble","legendary"]]) },
-  { id: "sand", name: "Sand Art", tagline: "Fill the jar with rainbow sand!", costume: "sunHat", timer: "sandJar", jarPets: ["cat", "bunny", "shark", "owl", "dog", "turtle", "bear", "fish"], mystery: true,
+  { id: "sand", name: "Sand Art", tagline: "Fill the jar with rainbow sand!", costume: "sunHat", timer: "sandJar", jarPets: ["cat", "penguin", "bunny", "shark", "frog", "owl", "pig", "dog", "octopus", "turtle", "fox", "bear", "elephant", "fish", "mouse", "whale"], mystery: true,
     bg: ["#2A1E4A", "#160F2C"], primary: P.teal, lip: P.tealLip, light: "#8FF0E6", text: "#FFFFFF",
     shapes: [P.yellow, P.pink, P.teal, P.orange], finale: "Jar full!",
     stickers: S("sand", [["⏳","Hourglass","common"],["🌵","Cactus","common"],["🐪","Camel","common"],["🐱","Kitty Jar","rare"],["🐶","Puppy Jar","rare"],["🦈","Golden Shark","legendary"]]) },
@@ -45,7 +45,8 @@ const THEMES = [
     stickers: S("robot", [["⚙️","Gear Spin","common"],["💡","Bright Idea","common"],["🔧","Wrench","common"],["🛰️","Satellite","rare"],["🦾","Robo Arm","rare"],["👾","Pixel Legend","legendary"]]) },
 ];
 const PICTURES = ["cat", "dog", "bunny", "panda", "fox", "frog"];
-const VARIANT_NAMES = { cat: "Kitty", dog: "Puppy", shark: "Shark", crab: "Crab", bunny: "Bunny", owl: "Owl", turtle: "Turtle", bear: "Bear", fish: "Fish" };
+const VARIANT_NAMES = { cat: "Kitty", dog: "Puppy", shark: "Shark", crab: "Crab", bunny: "Bunny", owl: "Owl", turtle: "Turtle", bear: "Bear", fish: "Fish",
+  penguin: "Penguin", pig: "Piggy", frog: "Frog", elephant: "Elephant", fox: "Fox", mouse: "Mouse", octopus: "Octopus", whale: "Whale" };
 /** which jar animal / hidden picture each theme uses next; they take turns */
 const variants = {
   list(theme) { return theme.timer === "sandJar" ? theme.jarPets : theme.timer === "tiles" ? PICTURES : theme.timer === "coloring" ? DINO_ORDER : theme.timer === "bricks" ? BUILD_ORDER : theme.timer === "tube" ? TUBE_ORDER : theme.timer === "blocks" ? BLOCK_ORDER : []; },
@@ -53,24 +54,32 @@ const variants = {
   current(theme) { return this.list(theme)[this.index(theme)]; },
   advance(theme) { if (this.list(theme).length) store.set("variant." + theme.id, this.index(theme) + 1); },
 };
-// Each theme's six prizes: three candy-colored, one gold, one silver, one holographic legendary.
+// Every trophy is its own 3D emoji: no shape is used twice, and each has its own finish and stand.
 const EMOJI_SHAPES = {
-  invader: { emoji: "👾", name: "Invader" }, donut: { emoji: "🍩", name: "Donut" }, star: { emoji: "⭐", name: "Star" },
-  robot: { emoji: "🤖", name: "Robot" }, ghost: { emoji: "👻", name: "Ghost" }, gem: { emoji: "💎", name: "Gem" },
-  poop: { emoji: "💩", name: "Poop" }, heart: { emoji: "💖", name: "Heart" }, cat: { emoji: "😻", name: "Kitty" },
-  alien: { emoji: "👽", name: "Alien" }, skull: { emoji: "☠️", name: "Skull" },
+  invader: ["👾", "Invader"], donut: ["🍩", "Donut"], gem: ["💎", "Gem"], dice: ["🎲", "Dice"], eightball: ["🎱", "Eight Ball"], lollipop: ["🍭", "Lollipop"],
+  poop: ["💩", "Poop"], cactus: ["🌵", "Cactus"], shell: ["🐚", "Shell"], sun: ["😎", "Cool Sun"], crab: ["🦀", "Crab"], starfish: ["⭐", "Starfish"],
+  cat: ["😻", "Kitty"], dog: ["🐶", "Puppy"], frog: ["🐸", "Frog"], panda: ["🐼", "Panda"], pig: ["🐷", "Piggy"], bunny: ["🐰", "Bunny"],
+  rocket: ["🚀", "Rocket"], alien: ["👽", "Alien"], ufo: ["🛸", "UFO"], planet: ["🪐", "Planet"], moon: ["🌙", "Moon"], star: ["🌟", "Star"],
+  heart: ["💖", "Heart"], crown: ["👑", "Crown"], bolt: ["⚡", "Lightning"], gamepad: ["🎮", "Game Pad"], medal: ["🏅", "Medal"], note: ["🎵", "Music Note"],
+  skull: ["☠️", "Skull"], trex: ["🦖", "T-Rex"], egg: ["🥚", "Dino Egg"], volcano: ["🌋", "Volcano"], meteor: ["☄️", "Meteor"], mushroom: ["🍄", "Mushroom"],
+  rainbow: ["🌈", "Rainbow"], cupcake: ["🧁", "Cupcake"], icecream: ["🍦", "Ice Cream"], cloud: ["☁️", "Cloud"], flower: ["🌸", "Flower"], balloon: ["🎈", "Balloon"],
+  robot: ["🤖", "Robot"], ghost: ["👻", "Ghost"], duck: ["🐥", "Duckling"], bomb: ["💣", "Bomb"], magnet: ["🧲", "Magnet"], bulb: ["💡", "Light Bulb"],
 };
+// [shape, finish, stand]: three everyday prizes, two rare ones, one legendary
 const PRIZE_SETS = {
-  marble: ["invader", "donut", "star", "robot", "ghost", "gem"], sand: ["poop", "star", "heart", "cat", "alien", "skull"],
-  tiles: ["cat", "ghost", "donut", "invader", "heart", "alien"], space: ["star", "ghost", "robot", "alien", "invader", "gem"],
-  ocean: ["heart", "donut", "poop", "cat", "ghost", "skull"], dino: ["skull", "poop", "star", "invader", "robot", "heart"],
-  rainbow: ["heart", "cat", "donut", "gem", "star", "ghost"], robot: ["robot", "invader", "gem", "skull", "alien", "poop"],
+  marble: [["lollipop", "candy", "round"], ["invader", "neon", "box"], ["donut", "glitter", "steps"], ["dice", "crystal", "box"], ["eightball", "silver", "round"], ["gem", "holo", "steps"]],
+  sand: [["cactus", "candy", "steps"], ["shell", "glitter", "round"], ["crab", "candy", "box"], ["poop", "gold", "round"], ["starfish", "rose", "steps"], ["sun", "holo", "box"]],
+  tiles: [["frog", "candy", "round"], ["pig", "candy", "steps"], ["dog", "glitter", "box"], ["panda", "silver", "steps"], ["bunny", "crystal", "round"], ["cat", "holo", "box"]],
+  space: [["moon", "candy", "box"], ["alien", "neon", "round"], ["planet", "candy", "steps"], ["ufo", "silver", "box"], ["star", "gold", "steps"], ["rocket", "holo", "round"]],
+  ocean: [["note", "neon", "steps"], ["gamepad", "candy", "box"], ["bolt", "glitter", "round"], ["medal", "gold", "box"], ["heart", "crystal", "steps"], ["crown", "holo", "round"]],
+  dino: [["mushroom", "candy", "box"], ["egg", "glitter", "steps"], ["volcano", "candy", "round"], ["meteor", "rose", "steps"], ["skull", "silver", "box"], ["trex", "holo", "round"]],
+  rainbow: [["cupcake", "candy", "round"], ["flower", "glitter", "box"], ["icecream", "candy", "steps"], ["cloud", "crystal", "round"], ["balloon", "rose", "box"], ["rainbow", "holo", "steps"]],
+  robot: [["duck", "candy", "steps"], ["bulb", "neon", "round"], ["bomb", "candy", "box"], ["magnet", "silver", "steps"], ["ghost", "gold", "round"], ["robot", "holo", "box"]],
 };
-const FINISH = ["candy", "candy", "candy", "gold", "silver", "holo"];
-for (const t of THEMES) t.stickers = PRIZE_SETS[t.id].map((shape, i) => {
-  const finish = FINISH[i], E = EMOJI_SHAPES[shape];
-  const name = finish === "gold" ? "Gold " + E.name : finish === "silver" ? "Silver " + E.name : finish === "holo" ? "Holo " + E.name : E.name;
-  return { id: t.id + "-" + i, emoji: E.emoji, name, rarity: i < 3 ? "common" : i < 5 ? "rare" : "legendary", shape, finish };
+const FINISH_NAME = { candy: "", glitter: "Glitter ", neon: "Neon ", gold: "Gold ", silver: "Silver ", rose: "Rose Gold ", crystal: "Crystal ", holo: "Holo " };
+for (const t of THEMES) t.stickers = PRIZE_SETS[t.id].map(([shape, finish, stand], i) => {
+  const [emoji, nm] = EMOJI_SHAPES[shape];
+  return { id: t.id + "-" + i, emoji, name: FINISH_NAME[finish] + nm, rarity: i < 3 ? "common" : i < 5 ? "rare" : "legendary", shape, finish, stand, standColor: t.primary };
 });
 const RARITY = {
   common: { label: "Cool find", color: P.blue, lip: P.blueLip, weight: 60 },
@@ -113,17 +122,16 @@ const rewards = {
   init() { if (this.last != null && this.dayNum(Date.now()) - this.last > 1) this.streak = 0; },
   get collected() { return Object.keys(this.counts).length; },
   get total() { return THEMES.reduce((a, t) => a + t.stickers.length, 0); },
-  award(theme, jackpot = false) {
-    const regular = theme.stickers.filter(s => s.rarity !== "legendary");
-    const missing = regular.filter(s => !this.counts[s.id]);
-    const pool = jackpot ? theme.stickers.filter(s => s.rarity === "legendary")
-      : (missing.length && Math.random() < 0.7 ? missing : regular);
-    let roll = Math.random() * pool.reduce((a, s) => a + RARITY[s.rarity].weight, 0), pick = pool[0];
-    for (const s of pool) { roll -= RARITY[s.rarity].weight; if (roll < 0) { pick = s; break; } }
-    this.lastWasNew = !this.counts[pick.id];
-    this.counts[pick.id] = (this.counts[pick.id] || 0) + 1;
-    store.set("counts", this.counts);
-    return pick;
+  /** trophies you don't have yet (each trophy can only be won once) */
+  missing(theme, legendary) {
+    const ok = x => !this.counts[x.id] && (legendary == null || (x.rarity === "legendary") === legendary);
+    return { mine: shuffle(theme.stickers.filter(ok)), others: shuffle(THEMES.filter(t => t !== theme).flatMap(t => t.stickers.filter(ok))) };
+  },
+  /** a random trophy you don't have yet, from this theme first; null when you have them all */
+  award(theme) {
+    const m = this.missing(theme, false), l = this.missing(theme, true);
+    const pick = m.mine[0] || m.others[0] || l.mine[0] || l.others[0];
+    return pick ? this.give(pick) : null;
   },
   /** add this exact prize to the collection (the one the wheel landed on) */
   give(st) {
@@ -610,6 +618,14 @@ const JARS = {
   turtle: { aspect: 1.4, add: [["e", 0.1, 0.16, 0.8, 0.84], ["e", 0.72, 0.36, 0.98, 0.62], ["e", 0.14, 0.68, 0.32, 0.96], ["e", 0.56, 0.68, 0.74, 0.96], ["p", [[0.12, 0.54], [0.0, 0.6], [0.14, 0.64]]]], cut: [], mouth: 0.45 },
   bear: { aspect: 0.95, add: [["e", 0.08, 0.14, 0.92, 1.0], ["e", 0.04, 0.0, 0.34, 0.32], ["e", 0.66, 0.0, 0.96, 0.32]], cut: [], mouth: 0.5 },
   fish: { aspect: 1.4, add: [["e", 0.02, 0.18, 0.74, 0.86], ["p", [[0.66, 0.52], [1.0, 0.14], [0.9, 0.52], [1.0, 0.9]]], ["p", [[0.28, 0.24], [0.42, 0.02], [0.58, 0.22]]]], cut: [], mouth: 0.4 },
+  penguin: { aspect: 0.78, add: [["e", 0.14, 0.04, 0.86, 0.96], ["e", 0.0, 0.38, 0.24, 0.78], ["e", 0.76, 0.38, 1.0, 0.78], ["e", 0.2, 0.88, 0.46, 1.0], ["e", 0.54, 0.88, 0.8, 1.0]], cut: [], mouth: 0.5 },
+  pig: { aspect: 1.0, add: [["e", 0.08, 0.14, 0.92, 0.98], ["p", [[0.14, 0.34], [0.1, 0.0], [0.42, 0.18]]], ["p", [[0.86, 0.34], [0.9, 0.0], [0.58, 0.18]]]], cut: [], mouth: 0.5 },
+  frog: { aspect: 1.25, add: [["e", 0.04, 0.24, 0.96, 1.0], ["e", 0.1, 0.0, 0.42, 0.42], ["e", 0.58, 0.0, 0.9, 0.42]], cut: [], mouth: 0.5 },
+  elephant: { aspect: 1.1, add: [["e", 0.16, 0.06, 0.84, 0.78], ["e", 0.0, 0.08, 0.38, 0.68], ["e", 0.62, 0.08, 1.0, 0.68], ["e", 0.42, 0.5, 0.58, 1.0]], cut: [], mouth: 0.5 },
+  fox: { aspect: 0.95, add: [["e", 0.08, 0.24, 0.92, 0.86], ["p", [[0.1, 0.5], [0.08, 0.0], [0.44, 0.3]]], ["p", [[0.9, 0.5], [0.92, 0.0], [0.56, 0.3]]], ["p", [[0.24, 0.72], [0.5, 1.0], [0.76, 0.72]]]], cut: [], mouth: 0.5 },
+  mouse: { aspect: 1.15, add: [["e", 0.2, 0.3, 0.8, 0.98], ["e", 0.0, 0.0, 0.42, 0.48], ["e", 0.58, 0.0, 1.0, 0.48]], cut: [], mouth: 0.5 },
+  octopus: { aspect: 0.95, add: [["e", 0.14, 0.0, 0.86, 0.66], ["e", 0.04, 0.46, 0.2, 0.98], ["e", 0.22, 0.5, 0.38, 1.0], ["e", 0.42, 0.52, 0.58, 1.0], ["e", 0.62, 0.5, 0.78, 1.0], ["e", 0.8, 0.46, 0.96, 0.98]], cut: [], mouth: 0.5 },
+  whale: { aspect: 1.45, add: [["e", 0.0, 0.26, 0.8, 0.98], ["p", [[0.7, 0.62], [0.98, 0.2], [0.9, 0.5], [1.0, 0.36], [0.86, 0.72]]], ["p", [[0.24, 0.3], [0.17, 0.02], [0.28, 0.12], [0.33, 0.0], [0.34, 0.3]]]], cut: [], mouth: 0.42 },
   crab: { aspect: 1.3, add: [["e", 0.2, 0.4, 0.8, 1.0], ["e", 0.01, 0.06, 0.27, 0.44], ["e", 0.73, 0.06, 0.99, 0.44],
     ["p", [[0.26, 0.66], [0.1, 0.42], [0.2, 0.36], [0.34, 0.54]]], ["p", [[0.74, 0.66], [0.9, 0.42], [0.8, 0.36], [0.66, 0.54]]],
     ["e", 0.37, 0.22, 0.47, 0.52], ["e", 0.53, 0.22, 0.63, 0.52], ["e", 0.07, 0.68, 0.27, 0.78], ["e", 0.73, 0.68, 0.93, 0.78], ["e", 0.1, 0.82, 0.3, 0.92], ["e", 0.7, 0.82, 0.9, 0.92]],
@@ -683,6 +699,41 @@ function drawJarFace(ctx, pet, x, y, w, h) {
     eye(0.36, 0.46); eye(0.64, 0.46);
     const [mx, my] = P_(0.5, 0.64); ell(ctx, mx, my, e * 1.6, e * 1.15, "rgba(255,255,255,0.75)");
     ell(ctx, mx, my - e * 0.45, e * 0.6, e * 0.4, P.ink); smile(0.5, 0.65, e * 0.55);
+  } else if (pet === "penguin") {
+    const [bx, by] = P_(0.5, 0.62); ell(ctx, bx, by, w * 0.2, h * 0.24, "rgba(255,255,255,0.28)");
+    eye(0.4, 0.28); eye(0.6, 0.28);
+    const [kx, ky] = P_(0.5, 0.38); tri(ctx, kx, ky, e * 1.0, e * 0.9, P.orange, 180);
+    ctx.globalAlpha = 0.7; for (const u of [0.32, 0.68]) { const [cx, cy] = P_(u, 0.38); ell(ctx, cx, cy, e * 0.5, e * 0.3, P.pink); } ctx.globalAlpha = 1;
+  } else if (pet === "pig") {
+    eye(0.36, 0.4); eye(0.64, 0.4);
+    const [sx, sy] = P_(0.5, 0.6); ell(ctx, sx, sy, e * 1.6, e * 1.1, "rgba(255,170,200,0.9)");
+    ell(ctx, sx - e * 0.55, sy, e * 0.25, e * 0.4, P.ink); ell(ctx, sx + e * 0.55, sy, e * 0.25, e * 0.4, P.ink);
+    smile(0.5, 0.74, e * 0.6);
+  } else if (pet === "frog") {
+    eye(0.26, 0.2, 1.4); eye(0.74, 0.2, 1.4);
+    smile(0.5, 0.5, e * 3, 0.35, Math.PI - 0.35);
+    ctx.globalAlpha = 0.7; for (const u of [0.2, 0.8]) { const [cx, cy] = P_(u, 0.64); ell(ctx, cx, cy, e * 0.8, e * 0.45, P.pink); } ctx.globalAlpha = 1;
+  } else if (pet === "elephant") {
+    eye(0.38, 0.34); eye(0.62, 0.34);
+    ctx.globalAlpha = 0.7; for (const u of [0.3, 0.7]) { const [cx, cy] = P_(u, 0.48); ell(ctx, cx, cy, e * 0.6, e * 0.35, P.pink); } ctx.globalAlpha = 1;
+    smile(0.36, 0.5, e * 0.5, 0.3, 2.2);
+  } else if (pet === "fox") {
+    const [cx, cy] = P_(0.5, 0.78); ell(ctx, cx, cy, w * 0.2, h * 0.12, "rgba(255,255,255,0.55)");
+    eye(0.36, 0.54); eye(0.64, 0.54);
+    const [nx, ny] = P_(0.5, 0.8); ell(ctx, nx, ny, e * 0.5, e * 0.36, P.ink); smile(0.5, 0.82, e * 0.6);
+  } else if (pet === "mouse") {
+    for (const u of [0.21, 0.79]) { const [cx, cy] = P_(u, 0.24); circ(ctx, cx, cy, w * 0.11, "rgba(255,170,200,0.6)"); }
+    eye(0.4, 0.58); eye(0.6, 0.58);
+    const [nx, ny] = P_(0.5, 0.72); circ(ctx, nx, ny, e * 0.45, P.pink); smile(0.5, 0.75, e * 0.55);
+    ctx.strokeStyle = P.ink; ctx.lineWidth = Math.max(1.5, e * 0.15); ctx.globalAlpha = 0.6;
+    for (const sx of [-1, 1]) for (const dy of [-0.4, 0.4]) { ctx.beginPath(); ctx.moveTo(nx + sx * e * 0.8, ny); ctx.lineTo(nx + sx * e * 2.6, ny + dy * e); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  } else if (pet === "octopus") {
+    eye(0.38, 0.34); eye(0.62, 0.34); smile(0.5, 0.44, e * 0.8);
+    ctx.globalAlpha = 0.7; for (const u of [0.28, 0.72]) { const [cx, cy] = P_(u, 0.46); ell(ctx, cx, cy, e * 0.6, e * 0.35, P.pink); } ctx.globalAlpha = 1;
+  } else if (pet === "whale") {
+    eye(0.18, 0.56); smile(0.16, 0.64, e * 1.4, 0.3, 2.6);
+    ctx.globalAlpha = 0.7; const [cx, cy] = P_(0.3, 0.7); ell(ctx, cx, cy, e * 0.7, e * 0.4, P.pink); ctx.globalAlpha = 1;
   } else if (pet === "turtle") {
     eye(0.88, 0.45, 0.8); smile(0.86, 0.5, e * 0.8, 0.2, 2.4);
   } else if (pet === "fish") {
@@ -1985,7 +2036,7 @@ function drawPrizeWheel(ctx, w, h, f, th, t) {
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(W.rot - Math.PI / 2);
   const n = WHEEL_SEGMENTS.length, hit = wheelIndex(W.rot);
   for (let i = 0; i < n; i++) {
-    const kind = WHEEL_SEGMENTS[i], a0 = i * SEG, a1 = a0 + SEG;
+    const kind = f.segments[i].kind, a0 = i * SEG, a1 = a0 + SEG;
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R * 0.96, a0, a1); ctx.closePath();
     ctx.fillStyle = WHEEL_COLORS[i]; ctx.fill();
     if (kind === "grand") {   // shimmering gold stripes
@@ -2002,8 +2053,10 @@ function drawPrizeWheel(ctx, w, h, f, th, t) {
     const seg = f.segments[i];
     ctx.save(); ctx.translate(R * 0.7, 0); ctx.rotate(Math.PI / 2);
     const fin = seg.sticker && seg.sticker.finish;
-    if (fin === "gold" || fin === "silver" || fin === "holo") {
-      const disc = fin === "gold" ? ["#FFE27A", "#E0A905"] : fin === "silver" ? ["#FFFFFF", "#AEB9C2"] : ["#FFC2E8", "#8FD3FF"];
+    const DISCS = { gold: ["#FFE27A", "#E0A905"], silver: ["#FFFFFF", "#AEB9C2"], holo: ["#FFC2E8", "#8FD3FF"], rose: ["#FFD8CC", "#E08A72"],
+      crystal: ["#F0FCFF", "#86D8F2"], neon: ["#D6FF9E", "#33D6FF"], glitter: ["#FFF3B0", "#FF8AD8"] };
+    if (DISCS[fin]) {
+      const disc = DISCS[fin];
       const dg = ctx.createLinearGradient(-R * 0.14, -R * 0.14, R * 0.14, R * 0.14); dg.addColorStop(0, disc[0]); dg.addColorStop(1, disc[1]);
       circ(ctx, 0, 0, R * 0.15, "rgba(0,0,0,0.25)"); ctx.beginPath(); ctx.arc(0, -2, R * 0.15, 0, Math.PI * 2); ctx.fillStyle = dg; ctx.fill();
     }
@@ -2185,13 +2238,13 @@ const Trophy3D = {
   holoMaterial() {
     const T = THREE;
     return new T.ShaderMaterial({
-      uniforms: { time: { value: 0 } }, transparent: true,
+      uniforms: { time: { value: 0 }, tint: { value: new T.Color(1, 1, 1) } }, transparent: true,
       vertexShader: "varying vec3 vN; varying vec3 vV; varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vW = wp.xyz;" +
         " vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - wp.xyz); gl_Position = projectionMatrix * viewMatrix * wp; }",
-      fragmentShader: "uniform float time; varying vec3 vN; varying vec3 vV; varying vec3 vW;" +
+      fragmentShader: "uniform float time; uniform vec3 tint; varying vec3 vN; varying vec3 vV; varying vec3 vW;" +
         " vec3 hsv(float h,float s,float v){ vec3 k = clamp(abs(mod(h*6.0+vec3(0.0,4.0,2.0),6.0)-3.0)-1.0,0.0,1.0); return v*mix(vec3(1.0),k,s); }" +
         " void main(){ float f = 1.0 - max(dot(vN, vV), 0.0); float h = fract(dot(vN, vec3(0.6,0.9,0.3)) * 0.8 + f * 1.4 + vW.y * 0.35 + time * 0.15);" +
-        " vec3 c = hsv(h, 0.55, 1.0) + pow(f, 3.0) * 0.6; gl_FragColor = linearToOutputTexel(vec4(c, 0.92)); }" });
+        " vec3 c = mix(hsv(h, 0.55, 1.0), tint, 0.4) + pow(f, 3.0) * 0.6; gl_FragColor = linearToOutputTexel(vec4(c, 0.92)); }" });
   },
   emojiTexture(sticker) {
     const T = THREE, c = document.createElement("canvas"); c.width = c.height = 256;
@@ -2216,36 +2269,61 @@ const Trophy3D = {
     x.fillStyle = "#3A2604"; x.fillText(sticker.name, 256, 67);
     const tex = new T.CanvasTexture(c); tex.encoding = T.sRGBEncoding; return tex;
   },
-  /** builds the trophy; returns { group, update(t) } */
-  /** builds a 3D emoji figure on a little display base; returns { group, update(t) } */
+  /** builds a 3D emoji figure on its own display stand; returns { group, update(t) } */
   build(sticker) {
-    const T = THREE, finish = sticker.finish || "candy", shape = sticker.shape || "star";
+    const T = THREE, finish = sticker.finish || "candy", shape = sticker.shape || "star", PI = Math.PI;
+    const lin = c => new T.Color(c).convertSRGBToLinear();
     const holo = this.holoMaterial(), cache = {};
     const phys = (o) => new T.MeshPhysicalMaterial(Object.assign({ clearcoat: 1, clearcoatRoughness: 0.08 }, o));
-    const gold = phys({ color: 0xffb627, metalness: 1, roughness: 0.08, envMapIntensity: 1.4 }), silver = phys({ color: 0xeef2f6, metalness: 1, roughness: 0.05, envMapIntensity: 1.4 });
+    const metalMat = (c, rough) => phys({ color: lin(c), metalness: 1, roughness: rough, envMapIntensity: 1.5, clearcoat: 0 });
+    const gold = metalMat(0xffc23a, 0.14), silver = metalMat(0xe4ebf2, 0.08), rose = metalMat(0xf29a84, 0.14);
     const onyx = phys({ color: 0x15171d, metalness: 0.2, roughness: 0.12 }), pearl = phys({ color: 0xfbfbff, roughness: 0.25 });
     const glass = phys({ color: 0xcfefff, metalness: 0.1, roughness: 0.02, transparent: true, opacity: 0.4, clearcoatRoughness: 0, envMapIntensity: 2.5, depthWrite: false });
-    const metal = finish === "gold" ? gold : finish === "silver" ? silver : null, trim = finish === "gold" ? silver : gold;
-    /** material for a part: "main" body, "accent" colored detail, "dark" eyes/mouths, "light" whites, "glow" lights */
+    const metal = { gold, silver, rose }[finish] || null, trim = finish === "gold" || finish === "rose" ? silver : gold;
+    const candy = (color, o) => phys(Object.assign({ color: lin(color), roughness: 0.38, envMapIntensity: 0.7, transparent: color === 0x6fd3ff, opacity: color === 0x6fd3ff ? 0.85 : 1 }, o));
+    /** material for a part: "main" body, "accent" colored detail, "paint" a detail that keeps its color on every finish,
+     *  "dark" eyes/mouths, "light" whites, "glow" lights, "flame" see-through fire */
     const M = (role, color) => {
       const key = role + color; if (cache[key]) return cache[key];
       let m;
       if (role === "dark") m = onyx;
       else if (role === "light") m = pearl;
-      else if (role === "glow") m = new T.MeshBasicMaterial({ color: new T.Color(color).convertSRGBToLinear() });
-      else if (finish === "holo") m = role === "main" ? holo : glass;
+      else if (role === "glow") m = new T.MeshBasicMaterial({ color: lin(color) });
+      else if (role === "flame") m = new T.MeshBasicMaterial({ color: lin(color), transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false });
+      else if (role === "paint") m = candy(color);
+      else if (finish === "holo") m = role === "main" ? holo : candy(color, { roughness: 0.2 });
+      else if (finish === "crystal") m = role === "main" ? phys({ color: lin(color).lerp(new T.Color(1, 1, 1), 0.35), roughness: 0.02, transparent: true, opacity: 0.55,
+        clearcoatRoughness: 0, envMapIntensity: 2.6, depthWrite: false }) : silver;
       else if (metal) m = role === "main" ? metal : trim;
+      else if (finish === "neon") m = candy(color, { emissive: lin(color), emissiveIntensity: 0.6, roughness: 0.3, envMapIntensity: 0.4 });
+      else if (finish === "glitter") m = candy(color, { roughness: 0.35, envMapIntensity: 0.8 });
       // emoji colors are written as normal (sRGB) colors: convert them so they stay bold after tone mapping
-      else m = phys({ color: new T.Color(color).convertSRGBToLinear(), roughness: 0.38, envMapIntensity: 0.7,
-        transparent: color === 0x6fd3ff, opacity: color === 0x6fd3ff ? 0.85 : 1 });
+      else m = candy(color);
       return (cache[key] = m);
     };
+    // the holographic legendaries are tinted by their own color so no two look alike
+    const tints = { cat: 0xffc83d, sun: 0xffb020, rocket: 0xff5a5a, crown: 0xffd23d, trex: 0x5bcb3c, rainbow: 0xff8ad8, robot: 0x4fe3ff, gem: 0x6fd3ff };
+    holo.uniforms.tint.value = lin(tints[shape] || 0xffffff);
     const g = new T.Group(), fig = new T.Group(); g.add(fig);
     const add = (geo, mat, x = 0, y = 0, z = 0, parent = fig) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
+    const sub = (x = 0, y = 0, z = 0, parent = fig) => { const s2 = new T.Group(); s2.position.set(x, y, z); parent.add(s2); return s2; };
     const sph = (r, sx = 1, sy = 1, sz = 1) => { const geo = new T.SphereGeometry(r, 40, 28); geo.scale(sx, sy, sz); return geo; };
+    const cyl = (rt, rb, h, seg = 32) => new T.CylinderGeometry(rt, rb, h, seg);
+    const disc = (r, h, seg = 48) => new T.CylinderGeometry(r, r, h, seg).rotateX(PI / 2);   // faces the front
+    const tube = (pts, r, seg = 64) => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))), seg, r, 12, false);
+    const lathe = (pts, seg = 48) => new T.LatheGeometry(pts.map(([x, y]) => new T.Vector2(x, y)), seg);
+    const faceted = geo => { const n = geo.toNonIndexed(); n.computeVertexNormals(); return n; };
     const heartShape = () => { const h = new T.Shape(); h.moveTo(0, -0.9); h.bezierCurveTo(-0.2, -0.7, -1.1, -0.2, -1.0, 0.35); h.bezierCurveTo(-0.95, 0.85, -0.3, 1.0, 0, 0.55); h.bezierCurveTo(0.3, 1.0, 0.95, 0.85, 1.0, 0.35); h.bezierCurveTo(1.1, -0.2, 0.2, -0.7, 0, -0.9); return h; };
     const extrude = (shp, depth, bevel) => { const geo = new T.ExtrudeGeometry(shp, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * 0.8, bevelSegments: 6, curveSegments: 32 }); geo.center(); return geo; };
-    const smile = (r, tube, x, y, z, mat, arc = Math.PI) => { const m = add(new T.TorusGeometry(r, tube, 10, 32, arc), mat, x, y, z); m.rotation.z = Math.PI + (Math.PI - arc) / 2; return m; };
+    const rr = (w, h, r) => { const s2 = new T.Shape(); s2.moveTo(-w / 2 + r, -h / 2); s2.lineTo(w / 2 - r, -h / 2); s2.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); s2.lineTo(w / 2, h / 2 - r);
+      s2.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); s2.lineTo(-w / 2 + r, h / 2); s2.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); s2.lineTo(-w / 2, -h / 2 + r); s2.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2); return s2; };
+    const poly = pts => { const s2 = new T.Shape(); pts.forEach(([x, y], i) => i ? s2.lineTo(x, y) : s2.moveTo(x, y)); s2.closePath(); return s2; };
+    const smile = (r, tube_, x, y, z, mat, arc = PI, parent = fig) => { const m = add(new T.TorusGeometry(r, tube_, 10, 32, arc), mat, x, y, z, parent); m.rotation.z = PI + (PI - arc) / 2; return m; };
+    /** a pair of eyes; `big` adds whites around the pupils */
+    const eyes = (dx, y, z, r = 0.09, big = false, parent = fig, cx = 0) => { for (const sx of [-1, 1]) {
+      if (big) { add(sph(r * 1.7, 1, 1, 0.55), M("light", 0), cx + sx * dx, y, z, parent); add(sph(r, 1, 1.15, 0.5), M("dark", 0), cx + sx * dx, y, z + r * 0.85, parent); }
+      else { add(sph(r, 1, 1.25, 0.55), M("dark", 0), cx + sx * dx, y, z, parent); add(sph(r * 0.32), M("light", 0), cx + sx * dx + r * 0.3, y + r * 0.4, z + r * 0.45, parent); } } };
+    const cheeks = (dx, y, z, parent = fig) => { for (const sx of [-1, 1]) add(sph(0.11, 1.3, 0.8, 0.4), M("paint", 0xff8fb0), sx * dx, y, z, parent); };
     const anim = [];
     if (shape === "heart") {
       const h = add(extrude(heartShape(), 0.5, 0.28), M("main", 0xff4d8d)); h.scale.setScalar(1.05);
@@ -2269,7 +2347,7 @@ const Trophy3D = {
       for (const sx of [-1, 1]) {
         const ear = add(new T.ConeGeometry(0.32, 0.55, 32), M("main", 0xffc83d), sx * 0.62, 0.78, 0); ear.rotation.z = -sx * 0.42;
         const inner = add(new T.ConeGeometry(0.17, 0.32, 24), M("accent", 0xff8fb0), sx * 0.6, 0.74, 0.14); inner.rotation.z = -sx * 0.42;
-        const eye = add(extrude(heartShape(), 0.25, 0.12), M("accent", 0xff3355), sx * 0.38, 0.12, 0.74); eye.scale.setScalar(0.22);
+        const eye = add(extrude(heartShape(), 0.25, 0.12), M("paint", 0xff3355), sx * 0.38, 0.12, 0.74); eye.scale.setScalar(0.22);
         anim.push(t => { const k = 0.22 * (1 + Math.abs(Math.sin(t * 3)) * 0.15); eye.scale.set(k, k, 0.22); });
         for (const dy of [-0.05, 0.08]) { const w = add(new T.CylinderGeometry(0.012, 0.012, 0.55, 6), M("dark", 0), sx * 0.85, -0.22 + dy, 0.55); w.rotation.z = Math.PI / 2 + sx * dy * 2; }
       }
@@ -2278,73 +2356,394 @@ const Trophy3D = {
     } else if (shape === "alien") {
       const geo = new T.SphereGeometry(1, 48, 32), pos = geo.attributes.position;
       for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), k = y < 0 ? 1 + y * 0.48 : 1 + y * 0.05; pos.setXYZ(i, pos.getX(i) * k, y * 1.18, pos.getZ(i) * k * 0.88); }
-      geo.computeVertexNormals(); add(geo, M("main", 0xc5d3cf), 0, 0.05, 0);
+      geo.computeVertexNormals(); add(geo, M("main", 0x7dff7a), 0, 0.05, 0);
       for (const sx of [-1, 1]) { const e = add(sph(0.33, 1.28, 0.6, 0.42), M("dark", 0), sx * 0.4, 0.05, 0.76); e.rotation.z = sx * 0.5; e.rotation.y = sx * 0.35; }
       add(new T.BoxGeometry(0.16, 0.025, 0.04), M("dark", 0), 0, -0.62, 0.62);
+      for (const sx of [-1, 1]) { const a = add(cyl(0.03, 0.03, 0.5, 8), M("main", 0x7dff7a), sx * 0.3, 1.25, 0); a.rotation.z = -sx * 0.4; const b = add(sph(0.09), M("glow", 0xfff36b), sx * 0.41, 1.48, 0);
+        anim.push(t => b.scale.setScalar(1 + Math.sin(t * 5 + sx) * 0.25)); }
     } else if (shape === "ghost") {
-      const prof = [[0, 1.1], [0.45, 1.03], [0.75, 0.78], [0.88, 0.35], [0.9, -0.3], [0.88, -0.7], [0, -0.7]].map(([x, y]) => new T.Vector2(x, y));
-      const body = add(new T.LatheGeometry(prof, 48), M("main", 0xf4f6ff));
+      const prof = [[0, 1.1], [0.45, 1.03], [0.75, 0.78], [0.88, 0.35], [0.9, -0.3], [0.88, -0.7], [0, -0.7]];
+      add(lathe(prof), M("main", 0xf4f6ff));
       for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; add(sph(0.24), M("main", 0xf4f6ff), Math.cos(a) * 0.68, -0.72, Math.sin(a) * 0.68); }
       for (const sx of [-1, 1]) { add(sph(0.13, 1, 1.3, 0.6), M("dark", 0), sx * 0.3, 0.42, 0.8); const arm = add(sph(0.22, 1, 0.7, 0.8), M("main", 0xf4f6ff), sx * 0.95, 0.05, 0.1); anim.push(t => { arm.position.y = 0.05 + Math.sin(t * 4 + sx) * 0.08; }); }
       add(sph(0.2, 1, 1.25, 0.5), M("dark", 0), 0, 0.02, 0.86);
-      const tongue = add(sph(0.13, 1, 1.2, 0.6), M("accent", 0xff6f91), 0.06, -0.15, 0.9);
+      const tongue = add(sph(0.13, 1, 1.2, 0.6), M("paint", 0xff6f91), 0.06, -0.15, 0.9);
       anim.push(t => { fig.rotation.z = Math.sin(t * 1.6) * 0.08; tongue.position.y = -0.15 - Math.abs(Math.sin(t * 3)) * 0.04; });
-      body.scale.setScalar(1);
     } else if (shape === "poop") {
       const brown = M("main", 0x8a5a33);
-      for (const [R, tube, y] of [[0.72, 0.34, -0.6], [0.52, 0.3, -0.1], [0.32, 0.24, 0.32]]) { const tr = add(new T.TorusGeometry(R, tube, 24, 48), brown, 0, y, 0); tr.rotation.x = Math.PI / 2; }
+      for (const [R, tb, y] of [[0.72, 0.34, -0.6], [0.52, 0.3, -0.1], [0.32, 0.24, 0.32]]) { const tr = add(new T.TorusGeometry(R, tb, 24, 48), brown, 0, y, 0); tr.rotation.x = Math.PI / 2; }
       add(sph(0.62, 1, 0.55, 1), brown, 0, -0.6, 0);
       const tip = add(new T.ConeGeometry(0.24, 0.5, 32), brown, 0.04, 0.68, 0); tip.rotation.z = -0.25;
       for (const sx of [-1, 1]) { add(sph(0.17), M("light", 0), sx * 0.24, -0.02, 0.66); add(sph(0.08), M("dark", 0), sx * 0.24, -0.02, 0.81); }
       smile(0.2, 0.05, 0, -0.42, 0.98, M("dark", 0));
+      for (let i = 0; i < 3; i++) { const fl = add(sph(0.06), M("dark", 0), 0, 0, 0); anim.push(t => { const a = t * 2.2 + i * 2.1; fl.position.set(Math.cos(a) * 1.05, 0.95 + Math.sin(a * 2) * 0.12, Math.sin(a) * 0.5); }); }
     } else if (shape === "robot") {
-      const rr = (w, h, r) => { const s2 = new T.Shape(); s2.moveTo(-w / 2 + r, -h / 2); s2.lineTo(w / 2 - r, -h / 2); s2.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); s2.lineTo(w / 2, h / 2 - r);
-        s2.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); s2.lineTo(-w / 2 + r, h / 2); s2.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); s2.lineTo(-w / 2, -h / 2 + r); s2.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2); return s2; };
       add(extrude(rr(1.8, 1.5, 0.38), 0.85, 0.14), M("main", 0xb9c7d1));
       add(extrude(rr(1.32, 0.95, 0.26), 0.04, 0.03), M("dark", 0), 0, -0.02, 0.58);
-      const eyes = [-0.32, 0.32].map(x => add(sph(0.15, 1, 1, 0.5), M("glow", 0x4fe3ff), x, 0.1, 0.63));
+      const eyes2 = [-0.32, 0.32].map(x => add(sph(0.15, 1, 1, 0.5), M("glow", 0x4fe3ff), x, 0.1, 0.63));
       add(new T.BoxGeometry(0.5, 0.07, 0.03), M("glow", 0x4fe3ff), 0, -0.24, 0.63);
       add(new T.CylinderGeometry(0.05, 0.05, 0.42, 12), M("accent", 0x7f8c99), 0, 1.0, 0);
       const bulb = add(sph(0.14), M("glow", 0xff5050), 0, 1.25, 0);
       for (const sx of [-1, 1]) { const ear = add(new T.CylinderGeometry(0.2, 0.2, 0.18, 24), M("accent", 0xff9a0a), sx * 1.02, 0.05, 0); ear.rotation.z = Math.PI / 2; }
-      anim.push(t => { const on = Math.floor(t * 2) % 2 === 0; bulb.scale.setScalar(on ? 1.15 : 0.85); const blink = (t % 3) < 0.12 ? 0.15 : 1; eyes.forEach(e => e.scale.y = blink); });
+      anim.push(t => { const on = Math.floor(t * 2) % 2 === 0; bulb.scale.setScalar(on ? 1.15 : 0.85); const blink = (t % 3) < 0.12 ? 0.15 : 1; eyes2.forEach(e => e.scale.y = blink); });
     } else if (shape === "invader") {
       const pix = ["..X.....X..", "...X...X...", "..XXXXXXX..", ".XX.XXX.XX.", "XXXXXXXXXXX", "X.XXXXXXX.X", "X.X.....X.X", "...XX.XX..."];
-      const s2 = 0.2, geo = new T.BoxGeometry(s2 * 0.94, s2 * 0.94, 0.38), mat = M("main", 0x9b6bff);
+      const s2 = 0.2, geo = new T.BoxGeometry(s2 * 0.94, s2 * 0.94, 0.38), mat = M("main", 0xff3dd5);
       const cells = []; pix.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === "X") cells.push([c, r]); }));
       const inst = new T.InstancedMesh(geo, mat, cells.length), mtx = new T.Matrix4();
       cells.forEach(([c, r], i) => { mtx.makeTranslation((c - 5) * s2, (3.5 - r) * s2, 0); inst.setMatrixAt(i, mtx); });
       fig.add(inst); fig.scale.setScalar(1.15);
       anim.push(t => { fig.rotation.z = Math.sin(t * 6) * 0.05; });
     } else if (shape === "donut") {
-      const base = add(new T.TorusGeometry(0.66, 0.4, 32, 64), M("main", 0xe0a060));
-      const icing = add(new T.TorusGeometry(0.66, 0.42, 32, 64), M("accent", 0xff7ab8), 0, 0, 0.1); icing.scale.z = 0.62;
-      const cols = [0xffd23d, 0x4fe3ff, 0x5bcb0c, 0xffffff, 0xb876ff];
+      add(new T.TorusGeometry(0.66, 0.4, 32, 64), M("main", 0xe0a060));
+      const icing = add(new T.TorusGeometry(0.66, 0.42, 32, 64), M("accent", 0x9b5de5), 0, 0, 0.1); icing.scale.z = 0.62;
+      const cols = [0xffd23d, 0x4fe3ff, 0x5bcb0c, 0xffffff, 0xff7ab8];
       for (let i = 0; i < 22; i++) { const a = hash(i * 3.1) * Math.PI * 2, r = 0.66 + (hash(i * 7.7) - 0.5) * 0.5;
-        const sp = add(new T.CylinderGeometry(0.035, 0.035, 0.16, 8), finish === "candy" ? M("accent", cols[i % 5]) : M("light", 0), Math.cos(a) * r, Math.sin(a) * r, 0.36); sp.rotation.z = hash(i * 5.3) * Math.PI; }
+        const sp = add(new T.CylinderGeometry(0.035, 0.035, 0.16, 8), M("paint", cols[i % 5]), Math.cos(a) * r, Math.sin(a) * r, 0.36); sp.rotation.z = hash(i * 5.3) * Math.PI; }
       fig.rotation.x = -0.35;
+      anim.push(t => { fig.rotation.z = t * 0.6; });
     } else if (shape === "gem") {
-      const crown = new T.CylinderGeometry(0.62, 0.98, 0.38, 8).toNonIndexed(); crown.computeVertexNormals();
-      const pav = new T.ConeGeometry(0.98, 1.15, 8).toNonIndexed(); pav.computeVertexNormals();
+      const crown = faceted(new T.CylinderGeometry(0.62, 0.98, 0.38, 8)), pav = faceted(new T.ConeGeometry(0.98, 1.15, 8));
       add(crown, M("main", 0x6fd3ff), 0, 0.42, 0); const pv = add(pav, M("main", 0x6fd3ff), 0, -0.35, 0); pv.rotation.x = Math.PI;
       anim.push(t => { fig.rotation.y = t * 0.9; });
+    } else if (shape === "dice") {
+      const d = sub(); d.rotation.set(0.5, -0.65, 0); fig.scale.setScalar(0.85);
+      add(extrude(rr(1.35, 1.35, 0.32), 1.29, 0.16), M("main", 0xff4757), 0, 0, 0, d);
+      const pipZ = sph(0.13, 1, 1, 0.35), pipY = sph(0.13, 1, 0.35, 1), pipX = sph(0.13, 0.35, 1, 1);
+      for (const [x, y] of [[0, 0], [-0.4, -0.4], [0.4, 0.4], [-0.4, 0.4], [0.4, -0.4]]) add(pipZ, M("light", 0), x, y, 0.8, d);
+      for (const [x, z] of [[-0.4, -0.4], [0, 0], [0.4, 0.4]]) add(pipY, M("light", 0), x, 0.8, z, d);
+      for (const [y, z] of [[0.4, -0.4], [-0.4, 0.4]]) add(pipX, M("light", 0), 0.8, y, z, d);
+      anim.push(t => { d.rotation.y = -0.65 + Math.sin(t * 0.9) * 0.35; d.rotation.x = 0.5 + Math.sin(t * 0.7) * 0.12; });
+    } else if (shape === "eightball") {
+      const b = sub(); add(sph(1.0), M("main", 0x1d1f2b), 0, 0, 0, b);
+      const cap = new T.SphereGeometry(1.008, 40, 12, 0, PI * 2, 0, 0.46).rotateX(PI / 2);
+      add(cap, M("light", 0), 0, 0, 0, b);
+      add(new T.TorusGeometry(0.1, 0.038, 10, 28), M("dark", 0), 0, 0.12, 0.99, b);
+      add(new T.TorusGeometry(0.13, 0.04, 10, 28), M("dark", 0), 0, -0.12, 0.99, b);
+      add(sph(0.16, 0.7, 1, 0.3), M("light", 0), -0.45, 0.5, 0.74, b);
+      anim.push(t => { b.rotation.y = Math.sin(t * 0.8) * 0.45; b.rotation.x = Math.sin(t * 0.6) * 0.15; });
+    } else if (shape === "lollipop") {
+      add(cyl(0.07, 0.07, 1.3, 16), M("light", 0), 0, -0.75, -0.05);
+      add(disc(0.85, 0.3, 64), M("main", 0xff5fa8), 0, 0.25, 0);
+      const pts = []; for (let k = 0; k <= 90; k++) { const a = k * 0.25, r = 0.06 + k / 90 * 0.72; pts.push([Math.cos(a) * r, 0.25 + Math.sin(a) * r, 0.16]); }
+      add(tube(pts, 0.065, 300), M("accent", 0xffffff));
+      for (const sx of [-1, 1]) { const bw = add(new T.ConeGeometry(0.16, 0.36, 20), M("paint", 0x4fb8ff), sx * 0.2, -0.62, 0); bw.rotation.z = sx * PI / 2; }
+      add(sph(0.08), M("paint", 0x4fb8ff), 0, -0.62, 0);
+      anim.push(t => { fig.rotation.z = Math.sin(t * 2) * 0.12; });
+    } else if (shape === "cactus") {
+      add(cyl(0.6, 0.45, 0.55), M("accent", 0xe07a4f), 0, -0.82, 0); add(cyl(0.66, 0.66, 0.15), M("accent", 0xe07a4f), 0, -0.52, 0);
+      add(cyl(0.38, 0.38, 1.2), M("main", 0x4cc35a), 0, 0.12, 0); add(sph(0.38), M("main", 0x4cc35a), 0, 0.72, 0);
+      for (const [pts, tip] of [[[[-0.3, 0.05, 0], [-0.68, 0.08, 0], [-0.72, 0.5, 0]], [-0.72, 0.52]], [[[0.3, 0.25, 0], [0.66, 0.28, 0], [0.7, 0.7, 0]], [0.7, 0.72]]]) {
+        add(tube(pts, 0.16, 32), M("main", 0x4cc35a)); add(sph(0.16), M("main", 0x4cc35a), tip[0], tip[1], 0); }
+      for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2; add(sph(0.1, 1, 1, 0.6), M("paint", 0xff7ab8), Math.cos(a) * 0.13, 1.1 + Math.sin(a) * 0.13, 0.05); }
+      add(sph(0.08), M("paint", 0xffd23d), 0, 1.1, 0.1);
+      eyes(0.14, 0.38, 0.36, 0.07); smile(0.09, 0.025, 0, 0.24, 0.37, M("dark", 0)); cheeks(0.25, 0.25, 0.33);
+      anim.push(t => { fig.rotation.z = Math.sin(t * 2.4) * 0.06; });
+    } else if (shape === "shell") {
+      const piv = sub(0, -0.75, 0);
+      for (let i = 0; i <= 8; i++) { const a = -0.9 + i * 1.8 / 8, geo = sph(0.25, 1, 3.4, 0.55); geo.translate(0, 0.85, 0);
+        const rib = add(geo, M(i % 2 ? "accent" : "main", i % 2 ? 0xffd6c2 : 0xffa07a), 0, 0, 0, piv); rib.rotation.z = a; }
+      add(sph(0.32, 1.7, 0.7, 0.7), M("main", 0xffa07a), 0, -0.75, 0.05);
+      const pr = add(sph(0.2), M("light", 0), 0, -0.3, 0.55);
+      eyes(0.25, 0.35, 0.5, 0.08); smile(0.1, 0.025, 0, 0.18, 0.52, M("dark", 0));
+      anim.push(t => { pr.scale.setScalar(1 + Math.sin(t * 3) * 0.08); fig.rotation.y = Math.sin(t) * 0.3; });
+    } else if (shape === "sun") {
+      add(sph(0.75), M("main", 0xffd23d));
+      const rays = sub();
+      for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2, r = add(new T.ConeGeometry(0.16, 0.4, 16), M("accent", 0xff9f1c), Math.cos(a) * 0.98, Math.sin(a) * 0.98, 0, rays); r.rotation.z = a - PI / 2; }
+      for (const sx of [-1, 1]) add(extrude(rr(0.46, 0.3, 0.12), 0.06, 0.04), M("dark", 0), sx * 0.27, 0.12, 0.7);
+      add(new T.BoxGeometry(0.2, 0.05, 0.05), M("dark", 0), 0, 0.17, 0.74);
+      smile(0.24, 0.04, 0, -0.18, 0.68, M("dark", 0));
+      anim.push(t => { rays.rotation.z = t * 0.5; });
+    } else if (shape === "crab") {
+      add(sph(0.72, 1.3, 0.72, 0.9), M("main", 0xff5a4a), 0, -0.15, 0);
+      for (const sx of [-1, 1]) {
+        add(cyl(0.05, 0.05, 0.4, 10), M("main", 0xff5a4a), sx * 0.25, 0.5, 0.2);
+        add(sph(0.14), M("light", 0), sx * 0.25, 0.75, 0.2); add(sph(0.07), M("dark", 0), sx * 0.25, 0.77, 0.32);
+        add(tube([[sx * 0.8, -0.1, 0], [sx * 1.02, 0.25, 0.1], [sx * 0.95, 0.55, 0.2]], 0.08, 24), M("main", 0xff5a4a));
+        const cl = sub(sx * 0.95, 0.72, 0.2);
+        const top = add(sph(0.2, 1, 1.4, 0.7), M("main", 0xff5a4a), sx * 0.05, 0.12, 0, cl);
+        add(sph(0.15, 1, 1.2, 0.7), M("main", 0xff5a4a), -sx * 0.12, 0.05, 0, cl);
+        anim.push(t => { top.rotation.z = -sx * (0.2 + Math.abs(Math.sin(t * 4)) * 0.35); });
+        for (let k = 0; k < 3; k++) { const l = add(cyl(0.05, 0.04, 0.45, 8), M("main", 0xff5a4a), sx * (0.7 + k * 0.08), -0.5 - k * 0.05, 0.2 - k * 0.25); l.rotation.z = sx * 0.9; }
+      }
+      smile(0.16, 0.035, 0, -0.12, 0.64, M("dark", 0)); cheeks(0.45, -0.1, 0.55);
+      anim.push(t => { fig.position.x = Math.sin(t * 2) * 0.12; });
+    } else if (shape === "starfish") {
+      for (let i = 0; i < 5; i++) { const geo = sph(0.3, 1, 2.4, 0.6); geo.translate(0, 0.45, 0); const arm = add(geo, M("main", 0xff8a5c)); arm.rotation.z = i / 5 * PI * 2;
+        for (const d of [0.55, 0.85]) { const a = i / 5 * PI * 2 + PI / 2; add(sph(0.055), M("light", 0), Math.cos(a) * d, Math.sin(a) * d, 0.17); } }
+      add(sph(0.45, 1, 1, 0.6), M("main", 0xff8a5c));
+      eyes(0.13, 0.08, 0.27, 0.07); smile(0.1, 0.025, 0, -0.06, 0.27, M("dark", 0));
+      anim.push(t => { fig.rotation.z = Math.sin(t) * 0.2; });
+    } else if (shape === "dog") {
+      add(sph(0.85, 1.1, 0.95, 0.9), M("main", 0xe3a764));
+      for (const sx of [-1, 1]) { const ear = add(sph(0.3, 0.8, 1.6, 0.5), M("accent", 0x8a5a33), sx * 0.88, 0.05, 0); anim.push(t => { ear.rotation.z = sx * (0.35 + Math.sin(t * 3) * 0.12); }); }
+      add(sph(0.25, 1, 1, 0.35), M("accent", 0x8a5a33), 0.35, 0.45, 0.55);
+      add(sph(0.42, 1.2, 0.8, 0.8), M("light", 0), 0, -0.3, 0.52);
+      add(sph(0.13, 1.3, 0.9, 0.8), M("dark", 0), 0, -0.15, 0.9);
+      const tg = add(sph(0.13, 1, 1.3, 0.4), M("paint", 0xff6f91), 0, -0.6, 0.78);
+      eyes(0.3, 0.2, 0.72, 0.1);
+      anim.push(t => { tg.scale.y = 1 + Math.abs(Math.sin(t * 6)) * 0.2; });
+    } else if (shape === "frog") {
+      add(sph(0.95, 1.2, 0.75, 0.85), M("main", 0x5bcb3c), 0, -0.1, 0);
+      for (const sx of [-1, 1]) add(sph(0.32), M("main", 0x5bcb3c), sx * 0.45, 0.5, 0.15);
+      eyes(0.45, 0.55, 0.38, 0.12, true);
+      smile(0.55, 0.045, 0, -0.08, 0.66, M("dark", 0), PI * 0.8); cheeks(0.7, -0.15, 0.5);
+      anim.push(t => { fig.scale.set(1, 1 + Math.sin(t * 3) * 0.04, 1); });
+    } else if (shape === "panda") {
+      add(sph(0.9, 1.1, 0.95, 0.9), M("main", 0xffffff));
+      for (const sx of [-1, 1]) { add(sph(0.3), M("dark", 0), sx * 0.7, 0.72, 0); const p = add(sph(0.24, 1, 1.35, 0.5), M("dark", 0), sx * 0.33, 0.1, 0.7); p.rotation.z = sx * -0.5;
+        add(sph(0.09, 1, 1, 0.6), M("light", 0), sx * 0.33, 0.14, 0.8); add(sph(0.05), M("dark", 0), sx * 0.33, 0.14, 0.86); }
+      add(sph(0.1, 1.3, 0.8, 0.7), M("dark", 0), 0, -0.15, 0.84); smile(0.12, 0.03, 0, -0.28, 0.82, M("dark", 0)); cheeks(0.55, -0.2, 0.68);
+      anim.push(t => { fig.rotation.z = Math.sin(t * 1.5) * 0.09; });
+    } else if (shape === "pig") {
+      add(sph(0.9, 1.1, 0.95, 0.9), M("main", 0xff9ec4));
+      for (const sx of [-1, 1]) { const e = add(new T.ConeGeometry(0.26, 0.45, 24), M("main", 0xff9ec4), sx * 0.58, 0.82, 0.1); e.rotation.set(0.3, 0, -sx * 0.5); }
+      add(disc(0.3, 0.2), M("accent", 0xff6fa5), 0, -0.2, 0.8);
+      for (const sx of [-1, 1]) add(sph(0.06, 1, 1.4, 0.5), M("dark", 0), sx * 0.1, -0.2, 0.91);
+      eyes(0.32, 0.22, 0.75, 0.09); smile(0.12, 0.03, 0, -0.5, 0.72, M("dark", 0)); cheeks(0.55, -0.2, 0.66);
+      anim.push(t => { fig.rotation.y = Math.sin(t * 1.4) * 0.3; });
+    } else if (shape === "bunny") {
+      add(sph(0.8, 1.1, 1, 0.9), M("main", 0xf5f5ff), 0, -0.35, 0);
+      for (const sx of [-1, 1]) { const ear = sub(sx * 0.3, 0.3, 0); add(sph(0.2, 1, 2.6, 0.6), M("main", 0xf5f5ff), 0, 0.45, 0, ear); add(sph(0.11, 1, 2.3, 0.4), M("accent", 0xff9ec4), 0, 0.45, 0.1, ear);
+        anim.push(t => { ear.rotation.z = -sx * (0.18 + Math.max(0, Math.sin(t * 2 + sx)) * 0.15); }); }
+      eyes(0.28, -0.15, 0.66, 0.09); add(sph(0.08, 1.2, 0.8, 0.8), M("accent", 0xff9ec4), 0, -0.35, 0.72);
+      for (const sx of [-1, 1]) add(new T.BoxGeometry(0.1, 0.15, 0.05), M("light", 0), sx * 0.055, -0.56, 0.68); cheeks(0.5, -0.4, 0.6);
+    } else if (shape === "rocket") {
+      const R = sub(0, 0.25, 0); R.rotation.z = -0.55; fig.scale.setScalar(0.9);
+      add(lathe([[0, -0.9], [0.35, -0.9], [0.45, -0.5], [0.48, 0.1], [0.4, 0.62], [0, 0.62]]), M("main", 0xf4f6ff), 0, 0, 0, R);
+      add(new T.ConeGeometry(0.4, 0.6, 40), M("accent", 0xff4757), 0, 0.92, 0, R);
+      add(new T.TorusGeometry(0.17, 0.05, 12, 32), M("accent", 0xff4757), 0, 0.2, 0.44, R); add(sph(0.17, 1, 1, 0.3), M("glow", 0x6fe3ff), 0, 0.2, 0.44, R);
+      const fin = extrude(poly([[0, 0], [0.45, -0.4], [0.45, -0.75], [0, -0.45]]), 0.06, 0.03);
+      for (let i = 0; i < 3; i++) { const fg = sub(0, 0, 0, R); fg.rotation.y = i / 3 * PI * 2 + PI / 2; add(fin, M("accent", 0xff4757), 0.6, -0.6, 0, fg); }
+      add(cyl(0.26, 0.32, 0.15), M("dark", 0), 0, -0.97, 0, R);
+      const fl = sub(0, -1.05, 0, R);
+      const f1 = add(new T.ConeGeometry(0.24, 0.7, 24).rotateX(PI), M("flame", 0xff8a1f), 0, -0.35, 0, fl), f2 = add(new T.ConeGeometry(0.13, 0.45, 20).rotateX(PI), M("flame", 0xfff07a), 0, -0.24, 0, fl);
+      anim.push(t => { fl.scale.y = 1 + Math.sin(t * 30) * 0.12 + Math.sin(t * 17) * 0.08; });
+    } else if (shape === "ufo") {
+      const U = sub(); fig.scale.setScalar(0.95);
+      add(sph(1.1, 1, 0.28, 1), M("main", 0xa9b8c9), 0, 0, 0, U);
+      add(new T.TorusGeometry(1.04, 0.07, 12, 64).rotateX(PI / 2), M("accent", 0x7c5cff), 0, 0, 0, U);
+      add(sph(0.25), M("paint", 0x7dff7a), 0, 0.38, 0, U); eyes(0.09, 0.42, 0.21, 0.05, false, U);
+      add(new T.SphereGeometry(0.5, 32, 16, 0, PI * 2, 0, PI / 2), glass, 0, 0.18, 0, U);
+      const lights = []; for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; lights.push(add(sph(0.08), M("glow", [0xff5050, 0xffd23d, 0x4fe3ff][i % 3]), Math.cos(a) * 0.92, -0.08, Math.sin(a) * 0.92, U)); }
+      anim.push(t => { U.rotation.y = t * 0.7; fig.rotation.z = Math.sin(t * 2) * 0.1; lights.forEach((l, i) => l.scale.setScalar((Math.floor(t * 6) + i) % 3 === 0 ? 1.3 : 0.8)); });
+    } else if (shape === "planet") {
+      const pl = sub(); add(sph(0.75), M("main", 0xffa94d), 0, 0, 0, pl);
+      for (const y of [-0.3, 0.3]) add(new T.TorusGeometry(Math.sqrt(0.75 * 0.75 - y * y), 0.035, 8, 48).rotateX(PI / 2), M("accent", 0xff6b6b), 0, y, 0, pl);
+      eyes(0.22, 0.1, 0.7, 0.08); smile(0.1, 0.025, 0, -0.06, 0.73, M("dark", 0));
+      const ring = sub(); ring.rotation.set(PI / 2 - 0.35, 0.25, 0);
+      add(new T.TorusGeometry(1.2, 0.08, 12, 96), M("paint", 0xb876ff), 0, 0, 0, ring); add(new T.TorusGeometry(1.0, 0.05, 12, 96), M("light", 0), 0, 0, 0, ring);
+      const moonlet = add(sph(0.14), M("light", 0));
+      anim.push(t => { pl.rotation.y = t * 0.5; moonlet.position.set(Math.cos(t * 1.4) * 1.35, 0.55 + Math.sin(t * 1.4) * 0.2, Math.sin(t * 1.4) * 0.6); });
+    } else if (shape === "moon") {
+      const s2 = new T.Shape(); s2.absarc(0, 0, 1, 1.016, 5.267, false); s2.absarc(0.5, 0, 0.85, 4.745, 1.6036, true);
+      add(extrude(s2, 0.4, 0.15), M("main", 0xffd84d), 0.2, 0, 0);
+      const eye = smile(0.09, 0.025, -0.38, 0.25, 0.37, M("dark", 0)); eye.rotation.z = 0;   // sleepy closed eye
+      smile(0.12, 0.028, -0.45, -0.15, 0.37, M("dark", 0)); add(sph(0.09, 1.3, 0.8, 0.4), M("paint", 0xff8fb0), -0.62, -0.02, 0.34);
+      for (const [x, y, s] of [[0.75, 0.55, 0.2], [1.0, -0.1, 0.14], [0.65, -0.65, 0.17]]) { const st = add(extrude(this.starShape(1, 0.45, 5), 0.1, 0.05), M("accent", 0xfff3a0), x, y, 0); st.scale.setScalar(s);
+        anim.push(t => st.scale.setScalar(s * (1 + Math.sin(t * 3 + x * 5) * 0.25))); }
+      anim.push(t => { fig.rotation.z = Math.sin(t * 1.2) * 0.12; });
+    } else if (shape === "note") {
+      const nm = M("main", 0xb876ff);
+      for (const [x, y] of [[-0.53, -0.68], [0.52, -0.43]]) { const h = add(sph(0.3, 1.3, 1, 0.8), nm, x, y, 0); h.rotation.z = 0.35; }
+      add(cyl(0.06, 0.06, 1.3, 12), nm, -0.2, 0, 0); add(cyl(0.06, 0.06, 1.3, 12), nm, 0.85, 0.25, 0);
+      const beam = add(new T.BoxGeometry(1.12, 0.22, 0.16), nm, 0.33, 0.78, 0); beam.rotation.z = 0.233;
+      eyes(0.12, -0.62, 0.22, 0.05, false, fig, -0.53);
+      anim.push(t => { fig.rotation.z = Math.sin(t * 4) * 0.1; fig.position.x = 0; });
+    } else if (shape === "gamepad") {
+      const P2 = sub(); P2.rotation.x = -0.25;
+      add(extrude(rr(1.9, 0.85, 0.4), 0.45, 0.15), M("main", 0x6c5ce7), 0, 0, 0, P2);
+      for (const sx of [-1, 1]) add(sph(0.42, 1, 1.1, 0.75), M("main", 0x6c5ce7), sx * 0.72, -0.38, 0, P2);
+      add(new T.BoxGeometry(0.42, 0.13, 0.1), M("dark", 0), -0.52, 0.02, 0.4, P2); add(new T.BoxGeometry(0.13, 0.42, 0.1), M("dark", 0), -0.52, 0.02, 0.4, P2);
+      const btns = [[0, 0.15, 0xffd23d], [0.15, 0, 0xff4757], [-0.15, 0, 0x4fe3ff], [0, -0.15, 0x5bcb0c]].map(([dx, dy, c]) => add(sph(0.085, 1, 1, 0.6), M("paint", c), 0.55 + dx, 0.02 + dy, 0.4, P2));
+      for (const sx of [-1, 1]) add(new T.BoxGeometry(0.14, 0.05, 0.04), M("light", 0), sx * 0.11, 0.2, 0.39, P2);
+      anim.push(t => { btns.forEach((b, i) => b.position.z = 0.4 - (Math.floor(t * 3) % 4 === i ? 0.04 : 0)); fig.rotation.z = Math.sin(t * 1.8) * 0.08; });
+    } else if (shape === "bolt") {
+      const b = add(extrude(poly([[0.2, 1.2], [-0.65, 0.0], [-0.08, 0.0], [-0.35, -1.2], [0.65, 0.2], [0.08, 0.2], [0.45, 1.2]]), 0.3, 0.12), M("main", 0xffd23d));
+      const sparks = []; for (let i = 0; i < 4; i++) sparks.push(add(extrude(this.starShape(1, 0.3, 4), 0.04, 0.02), M("glow", 0xfff6b0), 0, 0, 0.3));
+      anim.push(t => { b.rotation.y = Math.sin(t * 1.5) * 0.4; const on = (t % 1.6) < 0.12; b.scale.setScalar(on ? 1.08 : 1);
+        sparks.forEach((s2, i) => { const a = t * 1.2 + i * PI / 2; s2.position.set(Math.cos(a) * 0.95, Math.sin(a * 1.3) * 0.9, 0.3); s2.scale.setScalar(0.08 + Math.abs(Math.sin(t * 4 + i)) * 0.08); }); });
+    } else if (shape === "medal") {
+      const piv = sub(0, 1.1, 0), body = sub(0, -1.1, 0, piv);
+      const r1 = add(new T.BoxGeometry(0.36, 1.1, 0.06), M("paint", 0x4f8bff), -0.22, 0.6, -0.05, body); r1.rotation.z = -0.35;
+      const r2 = add(new T.BoxGeometry(0.36, 1.1, 0.06), M("paint", 0xff4757), 0.22, 0.6, -0.08, body); r2.rotation.z = 0.35;
+      add(disc(0.62, 0.16, 64), M("main", 0xffc83d), 0, -0.35, 0, body); add(new T.TorusGeometry(0.62, 0.06, 12, 64), M("main", 0xffc83d), 0, -0.35, 0, body);
+      add(extrude(this.starShape(0.36, 0.15, 5), 0.05, 0.03), M("accent", 0xfff1a8), 0, -0.35, 0.1, body);
+      anim.push(t => { piv.rotation.z = Math.sin(t * 2) * 0.1; });
+    } else if (shape === "crown") {
+      fig.scale.setScalar(1.05);
+      add(new T.TorusGeometry(0.62, 0.12, 12, 48).rotateX(PI / 2), M("paint", 0xd6336c), 0, 0.05, 0);
+      add(sph(0.55, 1, 0.45, 1), M("paint", 0xd6336c), 0, 0.05, 0);
+      add(cyl(0.85, 0.75, 0.55, 48), M("main", 0xffd23d), 0, -0.4, 0);
+      for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2; add(new T.ConeGeometry(0.2, 0.7, 24), M("main", 0xffd23d), Math.sin(a) * 0.76, 0.2, Math.cos(a) * 0.76); add(sph(0.1), M("main", 0xffd23d), Math.sin(a) * 0.76, 0.58, Math.cos(a) * 0.76); }
+      for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; add(sph(0.1, 1, 1, 0.6).rotateY(a), M("paint", [0xff3355, 0x4fb8ff, 0x5bcb0c][i % 3]), Math.sin(a) * 0.82, -0.4, Math.cos(a) * 0.82); }
+      anim.push(t => { fig.rotation.y = t * 0.5; });
+    } else if (shape === "mushroom") {
+      add(lathe([[0, -1.0], [0.42, -1.0], [0.48, -0.7], [0.4, -0.2], [0.36, 0.1], [0, 0.1]]), M("accent", 0xfff1d6));
+      const cap = new T.SphereGeometry(1.0, 48, 24, 0, PI * 2, 0, PI / 2); cap.scale(1, 0.75, 1); add(cap, M("main", 0xff4040), 0, 0.05, 0);
+      add(cyl(0.98, 0.98, 0.05, 48), M("accent", 0xfff1d6), 0, 0.05, 0);
+      for (const [th, ph] of [[0.3, 1.6], [0.85, 0.9], [0.85, 2.3], [1.1, 0.2], [1.1, 2.9], [0.75, 4.0], [1.15, 1.6]]) add(sph(0.15, 1, 1, 0.5).lookAt(new T.Vector3(Math.sin(th) * Math.cos(ph), Math.cos(th) * 0.75, Math.sin(th) * Math.sin(ph))), M("light", 0), Math.sin(th) * Math.cos(ph), 0.05 + Math.cos(th) * 0.75, Math.sin(th) * Math.sin(ph));
+      eyes(0.14, -0.4, 0.4, 0.07); smile(0.1, 0.025, 0, -0.55, 0.42, M("dark", 0)); cheeks(0.27, -0.55, 0.36);
+      anim.push(t => { const k = Math.sin(t * 3) * 0.03; fig.scale.set(1 + k, 1 - k, 1 + k); });
+    } else if (shape === "egg") {
+      add(sph(0.8, 1, 1.3, 1), M("main", 0xfff3e0));
+      const onEgg = (x, y) => [x, y, 0.8 * Math.sqrt(Math.max(0, 1 - (x / 0.8) ** 2 - (y / 1.04) ** 2))];
+      for (const [x, y, r] of [[-0.4, 0.6, 0.14], [0.35, 0.7, 0.11], [0.5, -0.4, 0.15], [-0.45, -0.5, 0.12], [0.05, -0.75, 0.1], [0.62, 0.15, 0.08]]) {
+        const p = onEgg(x, y); add(sph(r, 1, 1, 0.4).lookAt(new T.Vector3(x / 0.64, y / 1.08, p[2] / 0.64)), M("accent", 0x7ed957), p[0], p[1], p[2]); }
+      add(sph(0.55, 1, 0.24, 0.3), M("dark", 0), 0, 0.12, 0.72);
+      const zz = []; for (let i = 0; i <= 10; i++) { const x = -0.62 + i * 0.124, y = 0.12 + (i % 2 ? 0.1 : -0.1) * 1.1; zz.push(onEgg(x, y).map((v, k) => k === 2 ? v + 0.02 : v)); }
+      add(tube(zz, 0.025, 80), M("dark", 0));
+      const peek = sub(); eyes(0.15, 0.13, 0.82, 0.07, true, peek);
+      anim.push(t => { fig.rotation.z = Math.sin(t * 8) * 0.07 * (Math.sin(t * 1.3) > 0.4 ? 1 : 0); peek.position.x = Math.sin(t * 1.1) * 0.08; });
+    } else if (shape === "volcano") {
+      add(cyl(0.35, 1.05, 1.3, 40), M("main", 0x8d5b3c), 0, -0.45, 0);
+      add(cyl(0.36, 0.36, 0.08, 32), M("glow", 0xff5a1f), 0, 0.22, 0);
+      const rAt = y => 0.35 + (0.2 - y) / 1.3 * 0.7;
+      for (const [a, y] of [[-0.5, 0.0], [0.15, -0.1], [0.6, 0.05]]) add(sph(0.08, 1, 2.6, 1), M("glow", 0xff7a1f), Math.sin(a) * rAt(y), y, Math.cos(a) * rAt(y));
+      const puffs = []; for (let i = 0; i < 4; i++) puffs.push(add(sph(0.2), M("light", 0)));
+      anim.push(t => puffs.forEach((p, i) => { const u = (t * 0.45 + i / 4) % 1; p.position.set(Math.sin(u * 6 + i) * 0.2, 0.35 + u * 0.95, 0); p.scale.setScalar(0.5 + u * 1.1); }));
+      eyes(0.2, -0.35, 0.62, 0.08); smile(0.12, 0.03, 0, -0.52, 0.7, M("dark", 0)); cheeks(0.42, -0.5, 0.68);
+    } else if (shape === "meteor") {
+      const geo = new T.IcosahedronGeometry(0.72, 3), pos = geo.attributes.position, v = new T.Vector3();
+      for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); const n = hash(Math.round(v.x * 4) * 7.1 + Math.round(v.y * 4) * 13.3 + Math.round(v.z * 4) * 3.7); v.multiplyScalar(1 + (n - 0.5) * 0.14); pos.setXYZ(i, v.x, v.y, v.z); }
+      geo.computeVertexNormals();
+      const rock = sub(-0.3, -0.3, 0); add(geo, M("main", 0x9a7b6a), 0, 0, 0, rock);
+      for (const [x, y, z] of [[0.35, 0.4, 0.45], [-0.5, 0.2, 0.45], [0.45, -0.3, 0.5]]) add(sph(0.12, 1, 1, 0.4).lookAt(new T.Vector3(x, y, z).multiplyScalar(3)), M("accent", 0x6b5246), x, y, z, rock);
+      eyes(0.18, 0.08, 0.68, 0.07, false, rock); smile(0.1, 0.025, 0, -0.12, 0.7, M("dark", 0), PI, rock);
+      const tail = sub(-0.3, -0.3, -0.2); tail.rotation.z = -PI / 4;
+      const fl = [[0.55, 1.7, 0xff6a1f], [0.38, 1.3, 0xffb21f], [0.2, 0.9, 0xfff3a0]].map(([r, h, c]) => { const m = add(new T.ConeGeometry(r, h, 24), M("flame", c), 0, h / 2 + 0.25, 0, tail); m.rotation.z = PI; return m; });
+      anim.push(t => { rock.rotation.z = t * 0.6; fl.forEach((m, i) => m.scale.set(1 + Math.sin(t * 20 + i) * 0.06, 1 + Math.sin(t * 13 + i * 2) * 0.1, 1)); });
+    } else if (shape === "trex") {
+      const D = sub(); D.rotation.y = 0.35; fig.scale.setScalar(0.95);
+      const gm = M("main", 0x5bcb3c);
+      add(sph(0.6, 1, 1.1, 0.9), gm, 0, -0.45, 0, D);
+      const head = sub(0.15, 0.55, 0.2, D); add(sph(0.55, 1.35, 0.85, 1), gm, 0, 0, 0, head);
+      eyes(0.22, 0.25, 0.42, 0.08, true, head);
+      const jaw = add(sph(0.42, 1.4, 0.45, 0.95), gm, 0.1, -0.32, 0.12, head);
+      for (let i = 0; i < 5; i++) { const tth = add(new T.ConeGeometry(0.05, 0.12, 8).rotateX(PI), M("light", 0), -0.25 + i * 0.13, -0.22, 0.48, head); }
+      for (const sx of [-1, 1]) { const a = add(cyl(0.07, 0.06, 0.32, 10), gm, sx * 0.32, -0.25, 0.45, D); a.rotation.x = 1.1; }
+      for (const sx of [-1, 1]) add(sph(0.25, 1, 1.3, 1), gm, sx * 0.36, -0.98, 0.05, D);
+      const tl = add(new T.ConeGeometry(0.32, 1.0, 24), gm, -0.72, -0.7, -0.3, D); tl.rotation.z = 2.0;
+      for (const [x, y] of [[-0.35, 0.65], [-0.55, 0.15], [-0.58, -0.35]]) { const sp = add(new T.ConeGeometry(0.11, 0.26, 12), M("accent", 0xffd23d), x, y, -0.1, D); sp.rotation.z = 0.9; }
+      anim.push(t => { jaw.position.y = -0.32 - Math.max(0, Math.sin(t * 4)) * 0.1; head.rotation.z = Math.sin(t * 2) * 0.06; });
+    } else if (shape === "rainbow") {
+      const cols = [0xff4757, 0xff9f1c, 0xffd23d, 0x5bcb3c, 0x4fb8ff, 0x9b5de5];
+      cols.forEach((c, i) => add(new T.TorusGeometry(1.05 - i * 0.135, 0.075, 12, 64, PI), M("main", c), 0, -0.4, 0));
+      for (const sx of [-1, 1]) for (const [dx, dy, r] of [[0, 0, 0.26], [sx * 0.24, -0.06, 0.2], [-sx * 0.22, -0.08, 0.2]]) add(sph(r), M("light", 0), sx * 0.85 + dx, -0.45 + dy, 0.1);
+      eyes(0.12, -0.42, 0.33, 0.045, false, fig, -0.85); eyes(0.12, -0.42, 0.33, 0.045, false, fig, 0.85);
+      anim.push(t => { fig.rotation.y = Math.sin(t) * 0.4; });
+    } else if (shape === "cupcake") {
+      add(faceted(cyl(0.75, 0.52, 0.75, 18)), M("accent", 0x4fb8ff), 0, -0.65, 0);
+      for (const [R, tb, y] of [[0.6, 0.24, -0.15], [0.43, 0.21, 0.17], [0.24, 0.17, 0.42]]) add(new T.TorusGeometry(R, tb, 20, 48).rotateX(PI / 2), M("main", 0xff9ed2), 0, y, 0);
+      add(sph(0.62, 1, 0.4, 1), M("main", 0xff9ed2), 0, -0.2, 0); add(sph(0.2), M("main", 0xff9ed2), 0, 0.55, 0);
+      add(sph(0.17), M("paint", 0xff3355), 0, 0.82, 0); add(tube([[0, 0.95, 0], [0.05, 1.12, 0], [0.16, 1.2, 0]], 0.02, 16), M("dark", 0));
+      const cols = [0xffd23d, 0x4fe3ff, 0x5bcb0c, 0xffffff, 0x9b5de5];
+      for (let i = 0; i < 14; i++) { const a = hash(i * 4.3) * PI * 2, r = 0.55 + hash(i * 2.1) * 0.15; const sp = add(cyl(0.03, 0.03, 0.12, 6), M("paint", cols[i % 5]), Math.cos(a) * r, -0.05, Math.sin(a) * r); sp.rotation.set(hash(i) * 3, 0, hash(i * 9) * 3); }
+      eyes(0.2, -0.55, 0.66, 0.07); smile(0.1, 0.025, 0, -0.68, 0.64, M("dark", 0));
+      anim.push(t => { fig.rotation.y = Math.sin(t * 1.2) * 0.35; });
+    } else if (shape === "icecream") {
+      add(faceted(new T.ConeGeometry(0.5, 1.3, 12).rotateX(PI)), M("accent", 0xe0a060), 0, -0.55, 0);
+      add(sph(0.5), M("main", 0xff9ec4), 0, 0.2, 0);
+      for (let i = 0; i < 7; i++) { const a = i / 7 * PI * 2; add(sph(0.12, 1, 1.4, 1), M("main", 0xff9ec4), Math.cos(a) * 0.45, -0.05, Math.sin(a) * 0.45); }
+      add(sph(0.4), M("paint", 0x7ee8c5), 0, 0.68, 0); add(sph(0.12), M("paint", 0xff3355), 0, 1.1, 0);
+      eyes(0.17, 0.25, 0.46, 0.065); smile(0.1, 0.025, 0, 0.12, 0.48, M("dark", 0)); cheeks(0.3, 0.1, 0.4);
+      anim.push(t => { fig.rotation.z = Math.sin(t * 2) * 0.08; });
+    } else if (shape === "cloud") {
+      const cm = M("main", 0xeef6ff);
+      for (const [x, y, r] of [[-0.6, -0.1, 0.48], [0, 0.18, 0.65], [0.6, -0.1, 0.48]]) add(sph(r), cm, x, y, 0);
+      add(sph(0.5, 1.8, 0.7, 1), cm, 0, -0.28, 0.05);
+      eyes(0.2, 0.05, 0.62, 0.08); smile(0.12, 0.03, 0, -0.1, 0.63, M("dark", 0)); cheeks(0.42, -0.08, 0.55);
+      const drops = [-0.5, 0, 0.5].map(x => { const d = sub(x, -0.7, 0.1); add(sph(0.1, 1, 1.2, 1), M("paint", 0x4fb8ff), 0, 0, 0, d); add(new T.ConeGeometry(0.085, 0.16, 16), M("paint", 0x4fb8ff), 0, 0.12, 0, d); return d; });
+      anim.push(t => drops.forEach((d, i) => { const u = (t * 0.7 + i * 0.33) % 1; d.position.y = -0.65 - u * 0.55; d.scale.setScalar(1 - u * 0.6); }));
+    } else if (shape === "flower") {
+      const head = sub(0, 0.3, 0);
+      for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2 + PI / 2; add(sph(0.36, 1, 1, 0.4), M("main", 0xff8ad8), Math.cos(a) * 0.5, Math.sin(a) * 0.5, 0, head); }
+      add(sph(0.34, 1, 1, 0.6), M("accent", 0xffd23d), 0, 0, 0.1, head);
+      eyes(0.12, 0.05, 0.3, 0.06, false, head); smile(0.09, 0.022, 0, -0.07, 0.31, M("dark", 0), PI, head);
+      add(tube([[0, -0.2, -0.05], [0.1, -0.7, 0], [0, -1.1, 0]], 0.07, 24), M("paint", 0x4cc35a));
+      const lf = add(sph(0.22, 1.8, 0.6, 0.4), M("paint", 0x4cc35a), 0.3, -0.75, 0); lf.rotation.z = 0.5;
+      anim.push(t => { head.rotation.z = t * 0.4; fig.rotation.z = Math.sin(t * 1.5) * 0.08; });
+    } else if (shape === "balloon") {
+      add(sph(0.68, 1, 1.2, 1), M("main", 0xff4757), 0, 0.3, 0);
+      add(new T.ConeGeometry(0.11, 0.16, 16), M("main", 0xff4757), 0, -0.55, 0);
+      add(tube([[0, -0.6, 0], [0.12, -0.8, 0.02], [-0.06, -1.0, 0], [0.08, -1.15, 0]], 0.018, 40), M("light", 0));
+      add(sph(0.12, 0.6, 1.1, 0.4), M("light", 0), -0.28, 0.62, 0.55);
+      eyes(0.2, 0.3, 0.64, 0.07); smile(0.12, 0.028, 0, 0.12, 0.65, M("dark", 0));
+      anim.push(t => { fig.rotation.z = Math.sin(t * 1.5) * 0.12; });
+    } else if (shape === "duck") {
+      const ym = M("main", 0xffd23d);
+      add(sph(0.7, 1.2, 0.9, 1), ym, 0, -0.5, 0); add(sph(0.5), ym, 0.05, 0.32, 0.15);
+      add(sph(0.22, 1.3, 0.45, 1), M("accent", 0xff8c1a), 0.08, 0.22, 0.64);
+      eyes(0.18, 0.45, 0.55, 0.07, false, fig, 0.05); cheeks(0.36, 0.25, 0.5);
+      const tuft = add(new T.ConeGeometry(0.1, 0.3, 12), ym, 0.05, 0.9, 0.1); tuft.rotation.z = -0.3;
+      for (const sx of [-1, 1]) { const w = add(sph(0.3, 0.55, 1, 1), ym, sx * 0.8, -0.4, 0); anim.push(t => { w.rotation.z = sx * (0.3 + Math.abs(Math.sin(t * 5)) * 0.35); }); }
+      anim.push(t => { fig.rotation.z = Math.sin(t * 4) * 0.07; });
+    } else if (shape === "bomb") {
+      add(sph(0.85), M("main", 0x2f3542), 0, -0.2, 0);
+      const cp = add(cyl(0.25, 0.25, 0.25), M("accent", 0x7f8c99), 0.3, 0.68, 0); cp.rotation.z = -0.4;
+      add(tube([[0.38, 0.8, 0], [0.55, 1.05, 0], [0.78, 1.0, 0]], 0.04, 20), M("paint", 0xd9b38c));
+      const spark = add(sph(0.1), M("glow", 0xffd23d), 0.8, 1.0, 0), rays = [];
+      for (let i = 0; i < 6; i++) { const r = add(new T.BoxGeometry(0.03, 0.18, 0.03), M("glow", 0xffa21f), 0.8, 1.0, 0); r.rotation.z = i / 6 * PI * 2; rays.push(r); }
+      eyes(0.25, -0.05, 0.72, 0.09, true); smile(0.14, 0.03, 0, -0.38, 0.76, M("dark", 0));
+      add(sph(0.14, 0.7, 1, 0.4), M("light", 0), -0.42, 0.2, 0.62);
+      anim.push(t => { const k = 0.8 + Math.abs(Math.sin(t * 13)) * 0.6; spark.scale.setScalar(k); rays.forEach((r, i) => { r.scale.y = 0.6 + Math.abs(Math.sin(t * 11 + i)) * 1.4; }); });
+    } else if (shape === "magnet") {
+      const U = sub(0, 0.15, 0);
+      add(new T.TorusGeometry(0.55, 0.25, 24, 48, PI), M("main", 0xff4040), 0, 0, 0, U);
+      for (const sx of [-1, 1]) { add(cyl(0.25, 0.25, 0.6), M("main", 0xff4040), sx * 0.55, -0.3, 0, U); add(cyl(0.255, 0.255, 0.32), M("accent", 0xdfe6ee), sx * 0.55, -0.76, 0, U); }
+      eyes(0.18, 0.6, 0.24, 0.06, false, U); smile(0.08, 0.02, 0, 0.5, 0.25, M("dark", 0), PI, U);
+      const zap = []; for (const sx of [-1, 1]) for (let k = 0; k < 2; k++) { const z = add(new T.BoxGeometry(0.04, 0.2, 0.04), M("glow", 0x6fe3ff), sx * (0.55 + (k ? 0.18 : -0.18)), -1.15, 0, U); z.rotation.z = k ? 0.5 : -0.5; zap.push(z); }
+      anim.push(t => { U.rotation.z = Math.sin(t * 1.5) * 0.15; zap.forEach((z, i) => { z.visible = (Math.floor(t * 8) + i) % 2 === 0; }); });
+    } else if (shape === "bulb") {
+      const B = sub(0, -0.15, 0);
+      add(lathe([[0, -0.35], [0.3, -0.35], [0.32, -0.15], [0.55, 0.25], [0.68, 0.65], [0.62, 1.0], [0.35, 1.22], [0, 1.27]]), M("main", 0xffe066), 0, 0, 0, B);
+      for (let i = 0; i < 3; i++) add(new T.TorusGeometry(0.32, 0.07, 12, 32).rotateX(PI / 2), M("accent", 0x9aa5b1), 0, -0.45 - i * 0.14, 0, B);
+      add(new T.ConeGeometry(0.2, 0.2, 24).rotateX(PI), M("dark", 0), 0, -0.85, 0, B);
+      eyes(0.2, 0.55, 0.64, 0.08, false, B); smile(0.12, 0.03, 0, 0.38, 0.66, M("dark", 0), PI, B); cheeks(0.42, 0.4, 0.58, B);
+      const rays = []; for (let i = 0; i < 5; i++) { const a = PI / 2 + (i - 2) * 0.45; const r = add(extrude(rr(0.07, 0.3, 0.03), 0.04, 0.02), M("glow", 0xfff3a0), Math.cos(a) * 1.0, 0.55 + Math.sin(a) * 1.0, 0, B); r.rotation.z = a - PI / 2; rays.push(r); }
+      anim.push(t => rays.forEach((r, i) => r.scale.setScalar(0.7 + Math.abs(Math.sin(t * 3 + i * 0.6)) * 0.5)));
     } else {   // star
       add(extrude(this.starShape(1.15, 0.5, 5), 0.38, 0.18), M("main", 0xffd23d));
       for (const sx of [-1, 1]) add(sph(0.1, 0.8, 1.3, 0.5), M("dark", 0), sx * 0.22, 0.08, 0.5);
       smile(0.17, 0.04, 0, -0.12, 0.5, M("dark", 0));
+      anim.push(t => { fig.rotation.y = Math.sin(t * 1.3) * 0.5; });
     }
     fig.position.y = 1.65;
-    // display base with a name plate
-    const baseMat = finish === "holo" ? glass : finish === "candy" ? pearl : onyx;
-    add(new T.BoxGeometry(2.1, 0.5, 1.4), baseMat, 0, 0.25, 0, g);
-    if (finish === "holo") add(new T.BoxGeometry(1.7, 0.32, 1.0), holo, 0, 0.25, 0, g);
-    const cap = add(new T.CylinderGeometry(0.66, 0.74, 0.12, 48), finish === "candy" ? gold : (metal ? trim : gold), 0, 0.56, 0, g);
+    // display stand with a name plate: three styles, colored to match the finish
+    const stand = sticker.stand || "box";
+    const baseMat = finish === "holo" || finish === "crystal" ? glass : finish === "candy" || finish === "glitter" ? candy(sticker.standColor || 0x4fb8ff, { roughness: 0.3 })
+      : finish === "rose" ? pearl : onyx;
+    const trimMat = metal ? trim : gold;
     const nameTex = this.nameTexture(sticker);
-    const plate = add(new T.PlaneGeometry(1.6, 0.4), new T.MeshPhysicalMaterial({ map: nameTex, emissiveMap: nameTex, emissive: 0xffffff, emissiveIntensity: 0.45,
-      metalness: 0.35, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 }), 0, 0.26, 0.711, g);
-    if (finish === "holo") {
-      const N = 70, sg = new T.BufferGeometry(), pos = new Float32Array(N * 3); sg.setAttribute("position", new T.BufferAttribute(pos, 3));
-      const sparkles = new T.Points(sg, new T.PointsMaterial({ color: 0xfff3b0, size: 0.07, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false }));
+    const plateMat = new T.MeshPhysicalMaterial({ map: nameTex, emissiveMap: nameTex, emissive: 0xffffff, emissiveIntensity: 0.45, metalness: 0.35, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 });
+    if (stand === "round") {
+      add(cyl(1.02, 1.02, 0.5, 64), baseMat, 0, 0.25, 0, g);
+      add(new T.TorusGeometry(1.02, 0.04, 10, 64).rotateX(PI / 2), trimMat, 0, 0.5, 0, g); add(new T.TorusGeometry(1.02, 0.04, 10, 64).rotateX(PI / 2), trimMat, 0, 0.0, 0, g);
+      if (finish === "holo") add(cyl(0.8, 0.8, 0.32, 48), holo, 0, 0.25, 0, g);
+      add(new T.CylinderGeometry(1.035, 1.035, 0.36, 48, 1, true, -0.68, 1.36), plateMat, 0, 0.25, 0, g);
+      add(cyl(0.66, 0.74, 0.12, 48), trimMat, 0, 0.56, 0, g);
+    } else if (stand === "steps") {
+      add(new T.BoxGeometry(2.2, 0.4, 1.5), baseMat, 0, 0.2, 0, g);
+      add(new T.BoxGeometry(1.5, 0.18, 1.0), baseMat, 0, 0.49, 0, g);
+      add(new T.BoxGeometry(1.56, 0.04, 1.06), trimMat, 0, 0.4, 0, g);
+      if (finish === "holo") add(new T.BoxGeometry(1.8, 0.24, 1.1), holo, 0, 0.2, 0, g);
+      add(new T.PlaneGeometry(1.7, 0.32), plateMat, 0, 0.2, 0.752, g);
+      add(cyl(0.58, 0.64, 0.1, 48), trimMat, 0, 0.63, 0, g);
+    } else {
+      add(new T.BoxGeometry(2.1, 0.5, 1.4), baseMat, 0, 0.25, 0, g);
+      if (finish === "holo") add(new T.BoxGeometry(1.7, 0.32, 1.0), holo, 0, 0.25, 0, g);
+      add(new T.PlaneGeometry(1.6, 0.4), plateMat, 0, 0.26, 0.711, g);
+      add(cyl(0.66, 0.74, 0.12, 48), trimMat, 0, 0.56, 0, g);
+    }
+    if (finish === "neon") {   // glowing strip around the bottom of the stand
+      const nc = { invader: 0xff3dd5, alien: 0x7dff7a, note: 0xb876ff, bulb: 0xffe066 }[shape] || 0x4fe3ff, strip = M("glow", nc);
+      if (stand === "round") add(new T.TorusGeometry(1.03, 0.035, 8, 64).rotateX(PI / 2), strip, 0, 0.06, 0, g);
+      else { const w = stand === "steps" ? 2.2 : 2.1, d = stand === "steps" ? 1.5 : 1.4; add(new T.BoxGeometry(w + 0.02, 0.05, d + 0.02), strip, 0, 0.05, 0, g); }
+    }
+    if (finish === "holo" || finish === "glitter") {
+      const N = finish === "holo" ? 70 : 45, sg = new T.BufferGeometry(), pos = new Float32Array(N * 3); sg.setAttribute("position", new T.BufferAttribute(pos, 3));
+      const sparkles = new T.Points(sg, new T.PointsMaterial({ color: finish === "holo" ? 0xfff3b0 : 0xffc2f0, size: 0.07, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false }));
       g.add(sparkles);
       anim.push(t => {
         for (let i = 0; i < N; i++) { const a = hash(i) * 6.28 + t * (0.3 + hash(i * 2.7) * 0.5), r = 1.25 + hash(i * 5.1) * 0.6, y = ((hash(i * 3.3) * 3.2 + t * 0.25) % 3.2) + 0.5;
@@ -2354,7 +2753,7 @@ const Trophy3D = {
     }
     anim.push(t => { holo.uniforms.time.value = t; fig.position.y = 1.65 + Math.sin(t * 1.8) * 0.06; });
     // holographic foil over everything: rainbow that sweeps with the angle, a bright sheen streak, and glitter that flashes
-    const foil = this.foilMaterial({ candy: 0.5, gold: 0.65, silver: 0.75, holo: 1.0 }[finish] || 0.6);
+    const foil = this.foilMaterial({ candy: 0.18, glitter: 0.45, neon: 0.2, gold: 0.35, silver: 0.4, rose: 0.35, crystal: 0.5, holo: 0.9 }[finish] || 0.3);
     const parts = []; g.traverse(o => { if (o.isMesh && !(o.material && o.material.map) && !(o.material && o.material.isMeshBasicMaterial)) parts.push(o); });
     for (const o of parts) {
       const layer = o.isInstancedMesh ? new T.InstancedMesh(o.geometry, foil, o.count) : new T.Mesh(o.geometry, foil);
@@ -2737,14 +3136,16 @@ const UI = {
     const th = this.session.theme, A = AudioEngine;
     A.play("whoosh");
     f.phase = "wheel"; f.wheelT = performance.now() / 1000;
-    // every space on the wheel is a real prize: trophies you don't have yet come first, then shows you haven't just seen
-    const regular = th.stickers.filter(x => x.rarity !== "legendary"), legend = th.stickers.find(x => x.rarity === "legendary");
-    const trophies = [...shuffle(regular.filter(x => !rewards.counts[x.id])), ...shuffle(regular.filter(x => rewards.counts[x.id]))];
+    // every space on the wheel is a real prize you don't have yet: this theme's trophies first, then other themes'.
+    // when there are no trophies left to win, those spaces become shows
+    const reg = rewards.missing(th, false), leg = rewards.missing(th, true);
+    const trophies = [...reg.mine, ...reg.others], legend = leg.mine[0] || leg.others[0] || trophies.pop();
     const lastShow = store.get("lastShow", -1), shows = [...shuffle(SHOWS.filter((x, i) => i !== lastShow)), SHOWS[lastShow] || SHOWS[0]];
     let ti = 0, si = 0;
-    f.segments = WHEEL_SEGMENTS.map(kind => kind === "grand" ? { kind, sticker: legend, icon: legend.emoji }
-      : kind === "show" ? (s2 => ({ kind, show: s2, icon: s2.icon }))(shows[si++ % shows.length])
-      : (st => ({ kind, sticker: st, icon: st.emoji }))(trophies[ti++ % trophies.length]));
+    const showSeg = () => (s2 => ({ kind: "show", show: s2, icon: s2.icon }))(shows[si++ % shows.length]);
+    f.segments = WHEEL_SEGMENTS.map(kind => kind === "grand" ? (legend ? { kind, sticker: legend, icon: legend.emoji } : showSeg())
+      : kind === "show" || ti >= trophies.length ? showSeg()
+      : (st => ({ kind, sticker: st, icon: st.emoji }))(trophies[ti++]));
     f.wheel = { rot: -SEG / 2, spinT: null, done: false, dir: 1 };
     $("badge").hidden = true; $("badge").className = ""; $("showCanvas").hidden = true;
     $("finaleTitle").textContent = "Swipe to spin!";
@@ -2761,9 +3162,13 @@ const UI = {
     const roll = Math.random();
     let kind = roll < 0.12 ? "grand" : roll < 0.5 ? "show" : "sticker";
     if (kind === "show" && !Show3D.available()) kind = "sticker";
-    const options = WHEEL_SEGMENTS.map((k, i) => k === kind ? i : -1).filter(i => i >= 0);
+    const pickOf = k => f.segments.map((s2, i) => s2.kind === k ? i : -1).filter(i => i >= 0);
+    let options = pickOf(kind);
+    if (!options.length) options = pickOf(Show3D.available() ? "show" : "sticker");
+    if (!options.length) options = pickOf("grand");
+    if (!options.length) options = f.segments.map((s2, i) => i);
     const seg = options[Math.floor(Math.random() * options.length)];
-    W.prize = f.segments[seg];
+    W.prize = f.segments[seg]; kind = W.prize.kind;
     // final angle puts that segment under the pointer, a little off-center so it looks natural
     const want = -((seg + 0.5 + (Math.random() - 0.5) * 0.6) * SEG);
     const turns = Math.round(5 + strength * 2), twoPi = Math.PI * 2;
@@ -2813,7 +3218,9 @@ const UI = {
     const show = (f.wheel.prize && f.wheel.prize.show) || SHOWS[0]; store.set("lastShow", SHOWS.indexOf(show));
     const canvas = $("showCanvas"); canvas.hidden = false;
     if (!Show3D.start(show.id, canvas, performance.now() / 1000)) {      // no 3D on this device: give a sticker instead
-      canvas.hidden = true; f.sticker = rewards.award(th, false); f.isNew = rewards.lastWasNew; f.jackpot = false; this.reveal(); return;
+      canvas.hidden = true; f.sticker = rewards.award(th); f.isNew = rewards.lastWasNew; f.jackpot = false;
+      if (f.sticker) this.reveal(); else this.leaveFinale();
+      return;
     }
     f.phase = "show"; f.show = show;
     this.flash(); A.play("fanfare", 0.7); A.play(show.id === "rocket" ? "whoosh" : "sparkle");

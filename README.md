@@ -22,7 +22,7 @@ the side of the mouth being brushed, scrubs with a toothbrush and wears a costum
   🦖 Dino Stomp, 🦄 Unicorn Magic, 🤖 Robot Power.
 - **Each new theme has its own kind of timer:**
   - *Marble Drop* — a plinko board: marbles bounce down the pegs and pile up; the board is completely full the moment time runs out.
-  - *Sand Art* — rainbow sand pours into a jar shaped like a cat, puppy or shark (random each time). Every brushing zone adds a new color layer.
+  - *Sand Art* — rainbow sand pours into a mystery jar shaped like one of 16 animals (cat, penguin, bunny, shark, frog, owl, pig, puppy, octopus, turtle, fox, bear, elephant, fish, mouse, whale), a new one each time. Every brushing zone adds a new color layer.
   - *Ocean Dive* — the same sand timer, in a crab-shaped jar.
   - *Rocket Brush* (web) — a spaceship cockpit: stars and comets stream past the window, the Moon, Mars and Jupiter grow closer and fly by, Planet Zoom fills the window on arrival, and a big gauge counts down the miles left.
   - *Dino Stomp* (web) — a coloring book: a crayon colors in a T. rex, triceratops, stegosaurus or long-neck, part by part, until the page is done.
@@ -38,7 +38,9 @@ the side of the mouth being brushed, scrubs with a toothbrush and wears a costum
 - **The payoff** (web: a prize wheel with lights; flick it or tap Spin. It lands on a sticker, the grand-prize legendary sticker, or a short 3D "show" made with three.js: rocket launch, disco party, fireworks or robot dance): white flash + screen shake + explosion + confetti and emoji fireworks, the goal
   blows up, the narrator celebrates, then a **mystery gift** drops in. Tap it → it rattles → POP →
   a spinning sunburst reveals a **collectible sticker** (common, rare or ✨LEGENDARY✨).
-- **Sticker Book** with 30 stickers to collect (uncollected ones are mystery silhouettes) and a
+- **Trophy case** (web) with 48 different 3D emoji trophies to collect: every one has its own shape, finish
+  (candy, glitter, neon, crystal, gold, silver, rose gold or holographic) and stand. The prize wheel only offers trophies
+  you don't have yet, so you never win the same one twice. Uncollected ones are mystery silhouettes. Also a
   **daily streak** 🔥 — reasons to come back tomorrow.
 - Plays even with the silent switch on, keeps the screen awake while brushing, haptic buzzes,
   music ducks while the narrator talks, music/voice toggles on the home screen.
