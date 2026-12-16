@@ -2008,7 +2008,7 @@ function drawGift(ctx, g, color, lip, lid) {
 }
 
 // ---- prize wheel
-const WHEEL_SEGMENTS = ["sticker", "show", "sticker", "grand", "sticker", "show", "sticker", "show"];
+const WHEEL_SEGMENTS = ["sticker", "sticker", "sticker", "grand", "sticker", "sticker", "sticker", "sticker"];
 const WHEEL_COLORS = [P.red, P.blue, P.yellow, "#FFD54A", P.green, P.purple, P.orange, P.pink];
 const SEG = Math.PI * 2 / WHEEL_SEGMENTS.length;
 /** which segment is under the pointer (the pointer is at the top) */
@@ -3137,15 +3137,16 @@ const UI = {
     A.play("whoosh");
     f.phase = "wheel"; f.wheelT = performance.now() / 1000;
     // every space on the wheel is a real prize you don't have yet: this theme's trophies first, then other themes'.
-    // when there are no trophies left to win, those spaces become shows
     const reg = rewards.missing(th, false), leg = rewards.missing(th, true);
     const trophies = [...reg.mine, ...reg.others], legend = leg.mine[0] || leg.others[0] || trophies.pop();
     const lastShow = store.get("lastShow", -1), shows = [...shuffle(SHOWS.filter((x, i) => i !== lastShow)), SHOWS[lastShow] || SHOWS[0]];
     let ti = 0, si = 0;
     const showSeg = () => (s2 => ({ kind: "show", show: s2, icon: s2.icon }))(shows[si++ % shows.length]);
+    // only a few left? they repeat round the wheel (you still can't win one twice). Shows only once all 48 are collected
+    const pool = trophies.length ? trophies : legend ? [legend] : [];
     f.segments = WHEEL_SEGMENTS.map(kind => kind === "grand" ? (legend ? { kind, sticker: legend, icon: legend.emoji } : showSeg())
-      : kind === "show" || ti >= trophies.length ? showSeg()
-      : (st => ({ kind, sticker: st, icon: st.emoji }))(trophies[ti++]));
+      : !pool.length ? showSeg()
+      : (st => ({ kind: "sticker", sticker: st, icon: st.emoji }))(pool[ti++ % pool.length]));
     f.wheel = { rot: -SEG / 2, spinT: null, done: false, dir: 1 };
     $("badge").hidden = true; $("badge").className = ""; $("showCanvas").hidden = true;
     $("finaleTitle").textContent = "Swipe to spin!";
@@ -3160,12 +3161,13 @@ const UI = {
     const f = this.finale; if (!f || f.phase !== "wheel" || f.wheel.spinT != null) return;
     const W = f.wheel, th = this.session.theme, A = AudioEngine;
     const roll = Math.random();
-    let kind = roll < 0.12 ? "grand" : roll < 0.5 ? "show" : "sticker";
+    let kind = roll < 0.12 ? "grand" : "sticker";
     if (kind === "show" && !Show3D.available()) kind = "sticker";
     const pickOf = k => f.segments.map((s2, i) => s2.kind === k ? i : -1).filter(i => i >= 0);
     let options = pickOf(kind);
-    if (!options.length) options = pickOf(Show3D.available() ? "show" : "sticker");
+    if (!options.length) options = pickOf("sticker");
     if (!options.length) options = pickOf("grand");
+    if (!options.length && Show3D.available()) options = pickOf("show");
     if (!options.length) options = f.segments.map((s2, i) => i);
     const seg = options[Math.floor(Math.random() * options.length)];
     W.prize = f.segments[seg]; kind = W.prize.kind;
