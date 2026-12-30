@@ -2043,6 +2043,7 @@ function drawPrizeWheel(ctx, w, h, f, th, t) {
       ctx.save(); ctx.clip(); ctx.globalAlpha = 0.35; ctx.fillStyle = "#fff";
       for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(0, 0, R * (0.3 + k * 0.2 + ((t * 0.25) % 0.2)), a0, a1); ctx.arc(0, 0, R * (0.24 + k * 0.2 + ((t * 0.25) % 0.2)), a1, a0, true); ctx.closePath(); ctx.fill(); }
       ctx.restore(); ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R * 0.96, a0, a1); ctx.closePath();
     }
     if (won && i === hit && Math.floor(t * 6) % 2 === 0) { ctx.globalAlpha = 0.35; ctx.fillStyle = "#fff"; ctx.fill(); ctx.globalAlpha = 1; }
     ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.stroke();
@@ -2052,17 +2053,13 @@ function drawPrizeWheel(ctx, w, h, f, th, t) {
     ctx.font = `${R * 0.2}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
     const seg = f.segments[i];
     ctx.save(); ctx.translate(R * 0.7, 0); ctx.rotate(Math.PI / 2);
-    const fin = seg.sticker && seg.sticker.finish;
-    const DISCS = { gold: ["#FFE27A", "#E0A905"], silver: ["#FFFFFF", "#AEB9C2"], holo: ["#FFC2E8", "#8FD3FF"], rose: ["#FFD8CC", "#E08A72"],
-      crystal: ["#F0FCFF", "#86D8F2"], neon: ["#D6FF9E", "#33D6FF"], glitter: ["#FFF3B0", "#FF8AD8"] };
-    if (DISCS[fin]) {
-      const disc = DISCS[fin];
-      const dg = ctx.createLinearGradient(-R * 0.14, -R * 0.14, R * 0.14, R * 0.14); dg.addColorStop(0, disc[0]); dg.addColorStop(1, disc[1]);
-      circ(ctx, 0, 0, R * 0.15, "rgba(0,0,0,0.25)"); ctx.beginPath(); ctx.arc(0, -2, R * 0.15, 0, Math.PI * 2); ctx.fillStyle = dg; ctx.fill();
-    }
-    ctx.fillText(seg.icon, 0, 0); ctx.restore();
-    ctx.font = `900 ${R * 0.085}px Nunito, ui-rounded, system-ui, sans-serif`; ctx.fillStyle = kind === "grand" ? "#5A3D00" : "rgba(255,255,255,0.95)";
-    ctx.save(); ctx.translate(R * 0.42, 0); ctx.rotate(Math.PI / 2); ctx.fillText(kind === "grand" ? "GRAND" : kind === "show" ? "SHOW" : "TROPHY", 0, 0); ctx.restore();
+    // a picture of the real 3D trophy; the emoji stands in until it's ready (or if there's no 3D)
+    const pic = seg.sticker && TrophyThumbs.icons[seg.sticker.id];
+    if (pic) { const z = R * 0.57; ctx.drawImage(pic, -z / 2, -z / 2, z, z); }
+    else { ctx.fillStyle = "#fff"; ctx.fillText(seg.icon, 0, 0); }      // solid color: Safari can paint emoji with a leftover gradient
+    ctx.restore();
+    ctx.font = `900 ${R * 0.065}px Nunito, ui-rounded, system-ui, sans-serif`; ctx.fillStyle = kind === "grand" ? "#5A3D00" : "rgba(255,255,255,0.95)";
+    ctx.save(); ctx.translate(R * 0.37, 0); ctx.rotate(Math.PI / 2); ctx.fillText(kind === "grand" ? "GRAND" : kind === "show" ? "SHOW" : "TROPHY", 0, 0); ctx.restore();
     ctx.restore();
   }
   for (let i = 0; i < n; i++) { const a = i * SEG; circ(ctx, Math.cos(a) * R * 0.9, Math.sin(a) * R * 0.9, R * 0.03, "#fff"); }   // pegs
@@ -2289,11 +2286,11 @@ const Trophy3D = {
       if (role === "dark") m = onyx;
       else if (role === "light") m = pearl;
       else if (role === "glow") m = new T.MeshBasicMaterial({ color: lin(color) });
-      else if (role === "flame") m = new T.MeshBasicMaterial({ color: lin(color), transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false });
+      else if (role === "flame") m = new T.MeshBasicMaterial({ color: lin(color), transparent: true, opacity: 0.8, depthWrite: false });
       else if (role === "paint") m = candy(color);
       else if (finish === "holo") m = role === "main" ? holo : candy(color, { roughness: 0.2 });
-      else if (finish === "crystal") m = role === "main" ? phys({ color: lin(color).lerp(new T.Color(1, 1, 1), 0.35), roughness: 0.02, transparent: true, opacity: 0.55,
-        clearcoatRoughness: 0, envMapIntensity: 2.6, depthWrite: false }) : silver;
+      else if (finish === "crystal") m = role === "main" ? phys({ color: lin(color === 0xf5f5ff || color === 0xeef6ff ? 0x8fdcff : color), roughness: 0.05, transparent: true, opacity: 0.72,
+        clearcoatRoughness: 0, envMapIntensity: 0.9, depthWrite: false }) : silver;
       else if (metal) m = role === "main" ? metal : trim;
       else if (finish === "neon") m = candy(color, { emissive: lin(color), emissiveIntensity: 0.6, roughness: 0.3, envMapIntensity: 0.4 });
       else if (finish === "glitter") m = candy(color, { roughness: 0.35, envMapIntensity: 0.8 });
@@ -2519,6 +2516,7 @@ const Trophy3D = {
       add(cyl(0.26, 0.32, 0.15), M("dark", 0), 0, -0.97, 0, R);
       const fl = sub(0, -1.05, 0, R);
       const f1 = add(new T.ConeGeometry(0.24, 0.7, 24).rotateX(PI), M("flame", 0xff8a1f), 0, -0.35, 0, fl), f2 = add(new T.ConeGeometry(0.13, 0.45, 20).rotateX(PI), M("flame", 0xfff07a), 0, -0.24, 0, fl);
+      f1.renderOrder = 3; f2.renderOrder = 4;
       anim.push(t => { fl.scale.y = 1 + Math.sin(t * 30) * 0.12 + Math.sin(t * 17) * 0.08; });
     } else if (shape === "ufo") {
       const U = sub(); fig.scale.setScalar(0.95);
@@ -2612,7 +2610,7 @@ const Trophy3D = {
       for (const [x, y, z] of [[0.35, 0.4, 0.45], [-0.5, 0.2, 0.45], [0.45, -0.3, 0.5]]) add(sph(0.12, 1, 1, 0.4).lookAt(new T.Vector3(x, y, z).multiplyScalar(3)), M("accent", 0x6b5246), x, y, z, rock);
       eyes(0.18, 0.08, 0.68, 0.07, false, rock); smile(0.1, 0.025, 0, -0.12, 0.7, M("dark", 0), PI, rock);
       const tail = sub(-0.3, -0.3, -0.2); tail.rotation.z = -PI / 4;
-      const fl = [[0.55, 1.7, 0xff6a1f], [0.38, 1.3, 0xffb21f], [0.2, 0.9, 0xfff3a0]].map(([r, h, c]) => { const m = add(new T.ConeGeometry(r, h, 24), M("flame", c), 0, h / 2 + 0.25, 0, tail); m.rotation.z = PI; return m; });
+      const fl = [[0.55, 1.7, 0xff6a1f], [0.38, 1.3, 0xffb21f], [0.2, 0.9, 0xfff3a0]].map(([r, h, c]) => { const m = add(new T.ConeGeometry(r, h, 24), M("flame", c), 0, h / 2 + 0.25, 0, tail); m.rotation.z = PI; m.renderOrder = r < 0.3 ? 5 : r < 0.5 ? 4 : 3; return m; });
       anim.push(t => { rock.rotation.z = t * 0.6; fl.forEach((m, i) => m.scale.set(1 + Math.sin(t * 20 + i) * 0.06, 1 + Math.sin(t * 13 + i * 2) * 0.1, 1)); });
     } else if (shape === "trex") {
       const D = sub(); D.rotation.y = 0.35; fig.scale.setScalar(0.95);
@@ -2769,7 +2767,8 @@ const Trophy3D = {
     const T = THREE;
     return new T.ShaderMaterial({
       uniforms: { time: { value: 0 }, strength: { value: strength } },
-      transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+      // add light only and leave the canvas see-through as it was: writing alpha here turned crystal parts black
+      transparent: true, depthWrite: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.SrcAlphaFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor,
       polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
       vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP;
         void main() {
@@ -2883,7 +2882,23 @@ class TrophyViewer {
 }
 /** still pictures of trophies for the trophy case grid, rendered once and cached */
 const TrophyThumbs = {
-  cache: {}, queue: [], busy: false, renderer: null,
+  cache: {}, icons: {}, queue: [], busy: false, renderer: null,
+  /** get the prize wheel's pictures ready: just the figure, up close, with a white sticker edge */
+  prepareIcons(stickers) {
+    if (!Trophy3D.available()) return;
+    for (const st of new Set(stickers)) if (!this.icons[st.id]) this.queue.push([st, null]);
+    if (!this.busy) this.pump();
+  },
+  makeIcon(src) {
+    const c = document.createElement("canvas"), n = 240; c.width = c.height = n;
+    const x = c.getContext("2d"), edge = document.createElement("canvas"); edge.width = edge.height = n;
+    const ex = edge.getContext("2d");
+    for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2; ex.drawImage(src, 8 + Math.cos(a) * 6, 8 + Math.sin(a) * 6, n - 16, n - 16); }
+    ex.globalCompositeOperation = "source-in"; ex.fillStyle = "#fff"; ex.fillRect(0, 0, n, n);
+    x.drawImage(edge, 0, 5); x.globalCompositeOperation = "source-in"; x.fillStyle = "rgba(0,0,0,0.3)"; x.fillRect(0, 0, n, n);
+    x.globalCompositeOperation = "source-over"; x.drawImage(edge, 0, 0); x.drawImage(src, 8, 8, n - 16, n - 16);
+    return c;
+  },
   get(sticker, cb) {
     if (this.cache[sticker.id]) { cb(this.cache[sticker.id]); return; }
     this.queue.push([sticker, cb]); if (!this.busy) this.pump();
@@ -2903,11 +2918,15 @@ const TrophyThumbs = {
           this.camera = new T.PerspectiveCamera(32, 1, 0.1, 50); this.camera.position.set(0, 0.6, 9.4); this.camera.lookAt(0, 0.1, 0);
         }
         const [sticker, cb] = job, tr = Trophy3D.build(sticker);
-        tr.group.rotation.set(0.1, -0.45, 0); tr.update(1.3); this.scene.add(tr.group);
+        const icon = !cb;
+        tr.group.rotation.set(0.1, icon ? -0.25 : -0.45, 0); tr.update(1.3); this.scene.add(tr.group);
+        if (icon) tr.group.children.forEach((o, i) => { o.visible = i === 0; });      // the figure without its stand
+        this.camera.zoom = icon ? 1.5 : 1; this.camera.updateProjectionMatrix();
         this.renderer.render(this.scene, this.camera);
-        const url = this.renderer.domElement.toDataURL("image/png");
+        if (icon) this.icons[sticker.id] = this.makeIcon(this.renderer.domElement);
+        const url = icon ? null : this.renderer.domElement.toDataURL("image/png");
         this.scene.remove(tr.group); TrophyViewer.prototype.disposeGroup(tr.group);
-        this.cache[sticker.id] = url; cb(url);
+        if (!icon) { this.cache[sticker.id] = url; cb(url); }
       } catch (e) { /* no 3D: keep the flat badge */ }
       this.pump();
     }, 0);
@@ -3128,14 +3147,11 @@ const UI = {
     at(0.6, () => { A.play("fanfare", 0.8); A.sayNow(th.id, "finale"); burst(innerWidth * 0.15, innerHeight * 0.2, [P.yellow, "#fff"], true, true); burst(innerWidth * 0.85, innerHeight * 0.18, [th.primary, "#fff"], true, true); });
     at(1.6, () => { A.play("sparkle"); burst(innerWidth * 0.5, innerHeight * 0.12, [th.light, "#fff"], true, true); });
     at(2.2, () => { burst(innerWidth * 0.25, innerHeight * 0.35, [P.pink, P.yellow, "#fff"], true, true); burst(innerWidth * 0.75, innerHeight * 0.3, [P.green, P.blue, "#fff"], true, true); });
+    at(0.9, () => this.pickPrizes(f, th));
     at(3.2, () => this.toWheel());
   },
-  /** leave the finished picture and bring up the prize wheel */
-  toWheel() {
-    const f = this.finale; if (!f || f.phase !== "done") return;
-    const th = this.session.theme, A = AudioEngine;
-    A.play("whoosh");
-    f.phase = "wheel"; f.wheelT = performance.now() / 1000;
+  /** choose what's on the wheel, and start drawing the pictures while everyone is celebrating */
+  pickPrizes(f, th) {
     // every space on the wheel is a real prize you don't have yet: this theme's trophies first, then other themes'.
     const reg = rewards.missing(th, false), leg = rewards.missing(th, true);
     const trophies = [...reg.mine, ...reg.others], legend = leg.mine[0] || leg.others[0] || trophies.pop();
@@ -3147,6 +3163,15 @@ const UI = {
     f.segments = WHEEL_SEGMENTS.map(kind => kind === "grand" ? (legend ? { kind, sticker: legend, icon: legend.emoji } : showSeg())
       : !pool.length ? showSeg()
       : (st => ({ kind: "sticker", sticker: st, icon: st.emoji }))(pool[ti++ % pool.length]));
+    TrophyThumbs.prepareIcons(f.segments.filter(x => x.sticker).map(x => x.sticker));
+  },
+  /** leave the finished picture and bring up the prize wheel */
+  toWheel() {
+    const f = this.finale; if (!f || f.phase !== "done") return;
+    const th = this.session.theme, A = AudioEngine;
+    A.play("whoosh");
+    f.phase = "wheel"; f.wheelT = performance.now() / 1000;
+    if (!f.segments) this.pickPrizes(f, th);
     f.wheel = { rot: -SEG / 2, spinT: null, done: false, dir: 1 };
     $("badge").hidden = true; $("badge").className = ""; $("showCanvas").hidden = true;
     $("finaleTitle").textContent = "Swipe to spin!";
