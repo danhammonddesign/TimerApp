@@ -22,10 +22,10 @@ the side of the mouth being brushed, scrubs with a toothbrush and wears a costum
   🦖 Dino Stomp, 🦄 Unicorn Magic, 🤖 Robot Power.
 - **Each new theme has its own kind of timer:**
   - *Marble Drop* — a plinko board: marbles bounce down the pegs and pile up row by row into a picture (ice cream, ladybug, rainbow, mushroom, hot air balloon, butterfly, watermelon, snowman; a different one each time), finished the moment time runs out.
-  - *Sand Art* — rainbow sand pours into a mystery jar shaped like one of 16 animals (cat, penguin, bunny, shark, frog, owl, pig, puppy, octopus, turtle, fox, bear, elephant, fish, mouse, whale), a new one each time. Every brushing zone adds a new color layer.
+  - *Sand Art* — rainbow sand piles up on a beach in the shape of one of 20 painted animals (also from `web/critters.js`), a new one each time. Every brushing zone adds a new color layer, and the face appears at the end.
   - *Ocean Dive* — the same sand timer, in a crab-shaped jar.
   - *Rocket Brush* (web) — a spaceship cockpit: stars and comets stream past the window, the Moon, Mars and Jupiter grow closer and fly by, Planet Zoom fills the window on arrival, and a big gauge counts down the miles left.
-  - *Dino Stomp* (web) — a coloring book: a crayon colors in a T. rex, triceratops, stegosaurus or long-neck, part by part, until the page is done.
+  - *Dino Stomp* (web) — a coloring book with 8 cartoon pages (T. rex, triceratops, longneck, stegosaurus, parasaurolophus, ankylosaurus, pterodactyl and a hatching baby), drawn in code by `web/dinos.js`. A crayon colors in the dinosaur and its scene, part by part, until the page is done.
   - *Secret Picture* — a 10×12 grid of little tiles that wobble and flip away one by one, leaving the eyes and ears for last. When time's up, one of 20 storybook animals is revealed (koala, sloth, monkey, red panda, axolotl…), all painted in code by `web/critters.js`.
   - The other themes use the big countdown ring with Chompy inside.
   Each one has its own colors, floating background art, hero character, music loop and **its own narrator voice**.

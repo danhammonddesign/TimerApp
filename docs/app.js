@@ -15,9 +15,9 @@ const THEMES = [
     bg: ["#1B2A4A", "#0F1830"], primary: P.red, lip: P.redLip, light: "#FF9A9A", text: "#FFFFFF",
     shapes: [P.red, P.yellow, P.blue, P.green], finale: "Picture complete!",
     stickers: S("marble", [["🎱","Eight Ball","common"],["🎯","Bullseye","common"],["🪀","Yo-yo","common"],["🔮","Crystal Orb","rare"],["🧿","Lucky Eye","rare"],["💎","Diamond Marble","legendary"]]) },
-  { id: "sand", name: "Sand Art", tagline: "Fill the jar with rainbow sand!", costume: "sunHat", timer: "sandJar", jarPets: ["cat", "penguin", "bunny", "shark", "frog", "owl", "pig", "dog", "octopus", "turtle", "fox", "bear", "elephant", "fish", "mouse", "whale"], mystery: true,
+  { id: "sand", name: "Sand Art", tagline: "Guess the animal hiding in the sand!", costume: "sunHat", timer: "sandJar", jarPets: ["cat", "penguin", "bunny", "shark", "frog", "owl", "pig", "dog", "octopus", "turtle", "fox", "bear", "elephant", "fish", "mouse", "whale", "lion", "crab", "hedgehog", "axolotl"], mystery: true,
     bg: ["#2A1E4A", "#160F2C"], primary: P.teal, lip: P.tealLip, light: "#8FF0E6", text: "#FFFFFF",
-    shapes: [P.yellow, P.pink, P.teal, P.orange], finale: "Jar full!",
+    shapes: [P.yellow, P.pink, P.teal, P.orange], finale: "All filled up!",
     stickers: S("sand", [["⏳","Hourglass","common"],["🌵","Cactus","common"],["🐪","Camel","common"],["🐱","Kitty Jar","rare"],["🐶","Puppy Jar","rare"],["🦈","Golden Shark","legendary"]]) },
   { id: "tiles", name: "Secret Picture", tagline: "Flip the tiles to find a secret pet!", costume: "beret", timer: "tiles",
     bg: ["#0F3B3A", "#08201F"], primary: P.purple, lip: P.purpleLip, light: "#D8B4FF", text: "#FFFFFF",
@@ -45,8 +45,6 @@ const THEMES = [
     stickers: S("robot", [["⚙️","Gear Spin","common"],["💡","Bright Idea","common"],["🔧","Wrench","common"],["🛰️","Satellite","rare"],["🦾","Robo Arm","rare"],["👾","Pixel Legend","legendary"]]) },
 ];
 const PICTURES = ["koala", "fox", "penguin", "sloth", "bunny", "lion", "monkey", "frog", "raccoon", "cat", "elephant", "axolotl", "panda", "owl", "hedgehog", "dog", "otter", "fawn", "redpanda", "capybara"];   // painted in critters.js
-const VARIANT_NAMES = { cat: "Kitty", dog: "Puppy", shark: "Shark", crab: "Crab", bunny: "Bunny", owl: "Owl", turtle: "Turtle", bear: "Bear", fish: "Fish",
-  penguin: "Penguin", pig: "Piggy", frog: "Frog", elephant: "Elephant", fox: "Fox", mouse: "Mouse", octopus: "Octopus", whale: "Whale" };
 /** which jar animal / hidden picture each theme uses next; they take turns */
 const variants = {
   list(theme) { return theme.timer === "sandJar" ? theme.jarPets : theme.timer === "tiles" ? PICTURES : theme.timer === "plinko" ? MARBLE_ORDER : theme.timer === "coloring" ? DINO_ORDER : theme.timer === "bricks" ? BUILD_ORDER : theme.timer === "tube" ? TUBE_ORDER : theme.timer === "blocks" ? BLOCK_ORDER : []; },
@@ -670,198 +668,69 @@ function drawPlinko(ctx, w, h, sess) {
   return h - 5;
 }
 
-// ---- pet-shaped jars for the sand timers
-const JARS = {
-  cat: { aspect: 0.85, add: [["e", 0.08, 0.36, 0.92, 1.0], ["e", 0.14, 0.08, 0.86, 0.62], ["p", [[0.18, 0.26], [0.2, 0], [0.4, 0.12]]], ["p", [[0.82, 0.26], [0.8, 0], [0.6, 0.12]]]], cut: [], mouth: 0.5 },
-  dog: { aspect: 0.85, add: [["e", 0.12, 0.44, 0.88, 1.0], ["e", 0.2, 0.06, 0.8, 0.58], ["e", 0.04, 0.1, 0.3, 0.5], ["e", 0.7, 0.1, 0.96, 0.5]], cut: [], mouth: 0.5 },
-  shark: { aspect: 1.35, add: [["e", 0.02, 0.3, 0.8, 0.88], ["p", [[0.34, 0.36], [0.5, 0.02], [0.6, 0.36]]], ["p", [[0.72, 0.58], [0.98, 0.22], [0.9, 0.58], [0.98, 0.94]]], ["p", [[0.32, 0.8], [0.28, 0.99], [0.5, 0.82]]]], cut: [], mouth: 0.42 },
-  bunny: { aspect: 0.75, add: [["e", 0.14, 0.44, 0.86, 1.0], ["e", 0.2, 0.2, 0.8, 0.68], ["e", 0.24, 0.0, 0.42, 0.44], ["e", 0.58, 0.0, 0.76, 0.44]], cut: [], mouth: 0.5 },
-  owl: { aspect: 0.8, add: [["e", 0.1, 0.12, 0.9, 1.0], ["p", [[0.12, 0.34], [0.14, 0.0], [0.4, 0.18]]], ["p", [[0.88, 0.34], [0.86, 0.0], [0.6, 0.18]]]], cut: [], mouth: 0.5 },
-  turtle: { aspect: 1.4, add: [["e", 0.1, 0.16, 0.8, 0.84], ["e", 0.72, 0.36, 0.98, 0.62], ["e", 0.14, 0.68, 0.32, 0.96], ["e", 0.56, 0.68, 0.74, 0.96], ["p", [[0.12, 0.54], [0.0, 0.6], [0.14, 0.64]]]], cut: [], mouth: 0.45 },
-  bear: { aspect: 0.95, add: [["e", 0.08, 0.14, 0.92, 1.0], ["e", 0.04, 0.0, 0.34, 0.32], ["e", 0.66, 0.0, 0.96, 0.32]], cut: [], mouth: 0.5 },
-  fish: { aspect: 1.4, add: [["e", 0.02, 0.18, 0.74, 0.86], ["p", [[0.66, 0.52], [1.0, 0.14], [0.9, 0.52], [1.0, 0.9]]], ["p", [[0.28, 0.24], [0.42, 0.02], [0.58, 0.22]]]], cut: [], mouth: 0.4 },
-  penguin: { aspect: 0.78, add: [["e", 0.14, 0.04, 0.86, 0.96], ["e", 0.0, 0.38, 0.24, 0.78], ["e", 0.76, 0.38, 1.0, 0.78], ["e", 0.2, 0.88, 0.46, 1.0], ["e", 0.54, 0.88, 0.8, 1.0]], cut: [], mouth: 0.5 },
-  pig: { aspect: 1.0, add: [["e", 0.08, 0.14, 0.92, 0.98], ["p", [[0.14, 0.34], [0.1, 0.0], [0.42, 0.18]]], ["p", [[0.86, 0.34], [0.9, 0.0], [0.58, 0.18]]]], cut: [], mouth: 0.5 },
-  frog: { aspect: 1.25, add: [["e", 0.04, 0.24, 0.96, 1.0], ["e", 0.1, 0.0, 0.42, 0.42], ["e", 0.58, 0.0, 0.9, 0.42]], cut: [], mouth: 0.5 },
-  elephant: { aspect: 1.1, add: [["e", 0.16, 0.06, 0.84, 0.78], ["e", 0.0, 0.08, 0.38, 0.68], ["e", 0.62, 0.08, 1.0, 0.68], ["e", 0.42, 0.5, 0.58, 1.0]], cut: [], mouth: 0.5 },
-  fox: { aspect: 0.95, add: [["e", 0.08, 0.24, 0.92, 0.86], ["p", [[0.1, 0.5], [0.08, 0.0], [0.44, 0.3]]], ["p", [[0.9, 0.5], [0.92, 0.0], [0.56, 0.3]]], ["p", [[0.24, 0.72], [0.5, 1.0], [0.76, 0.72]]]], cut: [], mouth: 0.5 },
-  mouse: { aspect: 1.15, add: [["e", 0.2, 0.3, 0.8, 0.98], ["e", 0.0, 0.0, 0.42, 0.48], ["e", 0.58, 0.0, 1.0, 0.48]], cut: [], mouth: 0.5 },
-  octopus: { aspect: 0.95, add: [["e", 0.14, 0.0, 0.86, 0.66], ["e", 0.04, 0.46, 0.2, 0.98], ["e", 0.22, 0.5, 0.38, 1.0], ["e", 0.42, 0.52, 0.58, 1.0], ["e", 0.62, 0.5, 0.78, 1.0], ["e", 0.8, 0.46, 0.96, 0.98]], cut: [], mouth: 0.5 },
-  whale: { aspect: 1.45, add: [["e", 0.0, 0.26, 0.8, 0.98], ["p", [[0.7, 0.62], [0.98, 0.2], [0.9, 0.5], [1.0, 0.36], [0.86, 0.72]]], ["p", [[0.24, 0.3], [0.17, 0.02], [0.28, 0.12], [0.33, 0.0], [0.34, 0.3]]]], cut: [], mouth: 0.42 },
-  crab: { aspect: 1.3, add: [["e", 0.2, 0.4, 0.8, 1.0], ["e", 0.01, 0.06, 0.27, 0.44], ["e", 0.73, 0.06, 0.99, 0.44],
-    ["p", [[0.26, 0.66], [0.1, 0.42], [0.2, 0.36], [0.34, 0.54]]], ["p", [[0.74, 0.66], [0.9, 0.42], [0.8, 0.36], [0.66, 0.54]]],
-    ["e", 0.37, 0.22, 0.47, 0.52], ["e", 0.53, 0.22, 0.63, 0.52], ["e", 0.07, 0.68, 0.27, 0.78], ["e", 0.73, 0.68, 0.93, 0.78], ["e", 0.1, 0.82, 0.3, 0.92], ["e", 0.7, 0.82, 0.9, 0.92]],
-    cut: [[[0.14, 0.26], [0.09, 0], [0.2, 0]], [[0.86, 0.26], [0.8, 0], [0.91, 0]]], mouth: 0.5 },
-};
-function jarShapePath(ctx, spec, list, x, y, w, h) {
+// ---- Sand Art: rainbow sand piles up in the shape of a painted animal (critters.js); its face appears at the end
+let sandCache = null;
+function sandModel(pet, w) {
+  const W = Math.min(Math.round(w * Math.min(window.devicePixelRatio || 1, 2)), 760), H = Math.round(W * 1.2), k = W / 100;
+  if (sandCache && sandCache.pet === pet && sandCache.W === W) return sandCache;
+  const mk = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; return [c, c.getContext("2d", { willReadFrequently: true })]; };
+  const scaled = (x, f) => { x.save(); x.scale(k, k); f(); x.restore(); };
+  const [scene, sx] = mk(), [mask, mx] = mk(), [art, ax] = mk(), [sand, dx] = mk(), [done, fx] = mk(), [tmp, tx] = mk();
+  scaled(sx, () => Critters.beach(sx)); scaled(mx, () => Critters.figure(mx, pet, true)); scaled(ax, () => Critters.figure(ax, pet));
+  // solid shape, and how much of it lies below each height
+  const img = mx.getImageData(0, 0, W, H), px = img.data, rows = new Array(H).fill(0);
+  for (let y = 0, i = 3; y < H; y++) for (let u = 0; u < W; u++, i += 4) { if (px[i] > 128) { rows[y]++; } px[i] = Math.min(255, px[i] * 1.6); px[i - 1] = px[i - 2] = px[i - 3] = 255; }
+  mx.putImageData(img, 0, 0);
+  const total = rows.reduce((a, b) => a + b, 0), top = rows.findIndex(n => n > 0), cum = []; let acc = 0;
+  for (let y = H - 1; y >= 0; y--) { acc += rows[y]; cum.push(acc / total); }
+  const level = f => { if (f >= 1) return top - 12 * k; if (f <= 0) return H; let i = 0; while (i < H - 1 && cum[i] < f) i++; return H - i; };
+  // all the sand there will ever be: eight colors, one per zone, with grains and sparkles
+  for (let z = 7; z >= 0; z--) {
+    const wave = () => sandSurface(dx, 0, W, level((z + 1) / 8), z * 1.7, k);
+    wave(); dx.lineTo(W, H); dx.lineTo(0, H); dx.closePath(); dx.fillStyle = RAINBOW[z]; dx.fill();
+    wave(); dx.lineWidth = 1.2 * k; dx.strokeStyle = "rgba(255,255,255,0.4)"; dx.stroke();
+  }
+  const r = seeded(9);
+  for (let i = 0; i < 9000; i++) { const u = r() * W, v = r() * H, s = (0.16 + r() * 0.3) * k; dx.fillStyle = r() < 0.5 ? `rgba(255,255,255,${0.12 + r() * 0.3})` : `rgba(70,20,60,${0.06 + r() * 0.16})`; dx.fillRect(u, v, s, s); }
+  dx.globalCompositeOperation = "destination-in"; dx.drawImage(mask, 0, 0); dx.globalCompositeOperation = "source-over";
+  // finished: a soft white edge, the sand, then the painting's light and shade over the sand's colors, and a real face
+  const [edge, ex] = mk(); for (let i = 0; i < 20; i++) ex.drawImage(mask, Math.cos(i / 20 * 6.2832) * 1.1 * k, Math.sin(i / 20 * 6.2832) * 1.1 * k);
+  fx.drawImage(edge, 0, 0); fx.drawImage(sand, 0, 0);
+  fx.globalCompositeOperation = "luminosity"; fx.globalAlpha = 0.46; fx.drawImage(art, 0, 0);
+  fx.globalCompositeOperation = "source-over"; fx.globalAlpha = 0.16; fx.drawImage(art, 0, 0); fx.globalAlpha = 1;
+  scaled(fx, () => Critters.face(fx, pet));
+  return (sandCache = { pet, W, H, k, scene, sand, done, tmp, tx, level });
+}
+/** wavy top of the sand, with a little heap where it's landing */
+function sandSurface(ctx, x0, x1, y, phase, k, heap) {
   ctx.beginPath();
-  for (const s of list) {
-    if (s[0] === "e") { const [, x0, y0, x1, y1] = s; ctx.moveTo(x + x1 * w, y + (y0 + y1) / 2 * h); ctx.ellipse(x + (x0 + x1) / 2 * w, y + (y0 + y1) / 2 * h, (x1 - x0) / 2 * w, (y1 - y0) / 2 * h, 0, 0, Math.PI * 2); }
-    else { const pts = s[1]; ctx.moveTo(x + pts[0][0] * w, y + pts[0][1] * h); for (const p of pts.slice(1)) ctx.lineTo(x + p[0] * w, y + p[1] * h); ctx.closePath(); }
+  for (let u = x0 - 4; u <= x1 + 8; u += 4) {
+    let yy = y + (Math.sin(u / k / 6.5 + phase) * 1.1 + Math.sin(u / k / 2.9 + phase * 2) * 0.3) * k;
+    if (heap != null) yy -= 3 * k * Math.exp(-(((u - heap) / (7 * k)) ** 2));
+    u === x0 - 4 ? ctx.moveTo(u, yy) : ctx.lineTo(u, yy);
   }
-}
-const jarCache = {};
-/** offscreen pieces for a jar at a given size: the shape mask, its outline, and how full it is at each height */
-function jarAssets(pet, w, h) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2), key = [pet, Math.round(w), Math.round(h), dpr].join();
-  if (jarCache[key]) return jarCache[key];
-  const spec = JARS[pet], pad = 8;
-  const mk = () => { const c = document.createElement("canvas"); c.width = Math.ceil((w + pad * 2) * dpr); c.height = Math.ceil((h + pad * 2) * dpr); const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); return [c, x]; };
-  const [mask, mctx] = mk();
-  mctx.fillStyle = "#fff"; jarShapePath(mctx, spec, spec.add.map(s => s), pad, pad, w, h); mctx.fill("nonzero");
-  // the shape is a union of ellipses and triangles; fill each separately so overlaps never cancel out
-  for (const s of spec.add) { jarShapePath(mctx, spec, [s], pad, pad, w, h); mctx.fill(); }
-  mctx.globalCompositeOperation = "destination-out";
-  for (const c of spec.cut) { jarShapePath(mctx, spec, [["p", c]], pad, pad, w, h); mctx.fill(); }
-  mctx.globalCompositeOperation = "source-over";
-  // outline: grow the mask a few pixels in every direction, then cut the mask back out
-  const [outline, octx] = mk();
-  for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; octx.drawImage(mask, Math.cos(a) * 3.2, Math.sin(a) * 3.2, mask.width / dpr, mask.height / dpr); }
-  octx.globalCompositeOperation = "destination-out"; octx.drawImage(mask, 0, 0, mask.width / dpr, mask.height / dpr);
-  // area below each height, from the mask pixels
-  const img = mctx.getImageData(0, 0, mask.width, mask.height).data, rows = [];
-  const y0 = Math.round(pad * dpr), y1 = Math.round((pad + h) * dpr);
-  for (let y = y0; y < y1; y++) { let n = 0; for (let x = 0; x < mask.width; x += 2) if (img[(y * mask.width + x) * 4 + 3] > 128) n++; rows.push(n); }
-  const total = rows.reduce((a, b) => a + b, 0) || 1, cum = [];
-  let acc = 0; for (let i = rows.length - 1; i >= 0; i--) { acc += rows[i]; cum.push(acc / total); }
-  const level = f => {     // fraction full -> distance from the jar top
-    if (f <= 0) return h; if (f >= 1) return 0;
-    let i = 0; while (i < cum.length - 1 && cum[i] < f) i++;
-    const prev = i ? cum[i - 1] : 0, within = (f - prev) / Math.max(cum[i] - prev, 1e-4);
-    return h - (i + within) / cum.length * h;
-  };
-  const [tmp, tctx] = mk();
-  return (jarCache[key] = { mask, outline, tmp, tctx, level, pad, dpr });
-}
-function jarRect(pet, w, h, top = 26) {
-  const a = JARS[pet].aspect, availH = h - top - 6;
-  let jw = Math.min(w, availH * a), jh = jw / a;
-  if (jh > availH) { jh = availH; jw = jh * a; }
-  return { x: (w - jw) / 2, y: top, w: jw, h: jh };
-}
-function drawJarFace(ctx, pet, x, y, w, h) {
-  const e = Math.min(w, h) * 0.07, P_ = (u, v) => [x + u * w, y + v * h];
-  const eye = (u, v, s = 1) => { const [cx, cy] = P_(u, v), E = e * s; circ(ctx, cx, cy, E * 0.75, "#fff"); circ(ctx, cx, cy, E / 2, P.pupil); circ(ctx, cx + E * 0.15, cy - E * 0.2, E * 0.17, "#fff"); };
-  const smile = (u, v, r, a0 = 0, a1 = Math.PI) => { const [cx, cy] = P_(u, v); ctx.beginPath(); ctx.arc(cx, cy, r, a0, a1); ctx.lineWidth = Math.max(2, e * 0.25); ctx.lineCap = "round"; ctx.strokeStyle = P.ink; ctx.stroke(); ctx.lineCap = "butt"; };
-  if (pet === "cat" || pet === "dog") {
-    eye(0.38, 0.3); eye(0.62, 0.3);
-    const [nx, ny] = P_(0.5, 0.39); ell(ctx, nx, ny, e * 0.55, e * 0.37, pet === "cat" ? P.pink : P.ink);
-    smile(0.5, 0.42, e * 0.7);
-  } else if (pet === "crab") {
-    eye(0.42, 0.31, 0.8); eye(0.58, 0.31, 0.8); smile(0.5, 0.64, e * 1.1);
-    ctx.globalAlpha = 0.7; for (const u of [0.36, 0.64]) { const [cx, cy] = P_(u, 0.68); ell(ctx, cx, cy, e * 0.6, e * 0.35, P.pink); } ctx.globalAlpha = 1;
-  } else if (pet === "bunny") {
-    eye(0.4, 0.42); eye(0.6, 0.42);
-    const [nx, ny] = P_(0.5, 0.5); ell(ctx, nx, ny, e * 0.5, e * 0.34, P.pink); smile(0.5, 0.53, e * 0.6);
-  } else if (pet === "owl") {
-    for (const u of [0.34, 0.66]) { const [cx, cy] = P_(u, 0.36); circ(ctx, cx, cy, e * 1.6, "rgba(255,255,255,0.85)"); }
-    eye(0.34, 0.36, 1.5); eye(0.66, 0.36, 1.5);
-    const [bx, by] = P_(0.5, 0.48); tri(ctx, bx, by, e * 1.1, e * 1.1, P.orange, 180);
-  } else if (pet === "bear") {
-    eye(0.36, 0.46); eye(0.64, 0.46);
-    const [mx, my] = P_(0.5, 0.64); ell(ctx, mx, my, e * 1.6, e * 1.15, "rgba(255,255,255,0.75)");
-    ell(ctx, mx, my - e * 0.45, e * 0.6, e * 0.4, P.ink); smile(0.5, 0.65, e * 0.55);
-  } else if (pet === "penguin") {
-    const [bx, by] = P_(0.5, 0.62); ell(ctx, bx, by, w * 0.2, h * 0.24, "rgba(255,255,255,0.28)");
-    eye(0.4, 0.28); eye(0.6, 0.28);
-    const [kx, ky] = P_(0.5, 0.38); tri(ctx, kx, ky, e * 1.0, e * 0.9, P.orange, 180);
-    ctx.globalAlpha = 0.7; for (const u of [0.32, 0.68]) { const [cx, cy] = P_(u, 0.38); ell(ctx, cx, cy, e * 0.5, e * 0.3, P.pink); } ctx.globalAlpha = 1;
-  } else if (pet === "pig") {
-    eye(0.36, 0.4); eye(0.64, 0.4);
-    const [sx, sy] = P_(0.5, 0.6); ell(ctx, sx, sy, e * 1.6, e * 1.1, "rgba(255,170,200,0.9)");
-    ell(ctx, sx - e * 0.55, sy, e * 0.25, e * 0.4, P.ink); ell(ctx, sx + e * 0.55, sy, e * 0.25, e * 0.4, P.ink);
-    smile(0.5, 0.74, e * 0.6);
-  } else if (pet === "frog") {
-    eye(0.26, 0.2, 1.4); eye(0.74, 0.2, 1.4);
-    smile(0.5, 0.5, e * 3, 0.35, Math.PI - 0.35);
-    ctx.globalAlpha = 0.7; for (const u of [0.2, 0.8]) { const [cx, cy] = P_(u, 0.64); ell(ctx, cx, cy, e * 0.8, e * 0.45, P.pink); } ctx.globalAlpha = 1;
-  } else if (pet === "elephant") {
-    eye(0.38, 0.34); eye(0.62, 0.34);
-    ctx.globalAlpha = 0.7; for (const u of [0.3, 0.7]) { const [cx, cy] = P_(u, 0.48); ell(ctx, cx, cy, e * 0.6, e * 0.35, P.pink); } ctx.globalAlpha = 1;
-    smile(0.36, 0.5, e * 0.5, 0.3, 2.2);
-  } else if (pet === "fox") {
-    const [cx, cy] = P_(0.5, 0.78); ell(ctx, cx, cy, w * 0.2, h * 0.12, "rgba(255,255,255,0.55)");
-    eye(0.36, 0.54); eye(0.64, 0.54);
-    const [nx, ny] = P_(0.5, 0.8); ell(ctx, nx, ny, e * 0.5, e * 0.36, P.ink); smile(0.5, 0.82, e * 0.6);
-  } else if (pet === "mouse") {
-    for (const u of [0.21, 0.79]) { const [cx, cy] = P_(u, 0.24); circ(ctx, cx, cy, w * 0.11, "rgba(255,170,200,0.6)"); }
-    eye(0.4, 0.58); eye(0.6, 0.58);
-    const [nx, ny] = P_(0.5, 0.72); circ(ctx, nx, ny, e * 0.45, P.pink); smile(0.5, 0.75, e * 0.55);
-    ctx.strokeStyle = P.ink; ctx.lineWidth = Math.max(1.5, e * 0.15); ctx.globalAlpha = 0.6;
-    for (const sx of [-1, 1]) for (const dy of [-0.4, 0.4]) { ctx.beginPath(); ctx.moveTo(nx + sx * e * 0.8, ny); ctx.lineTo(nx + sx * e * 2.6, ny + dy * e); ctx.stroke(); }
-    ctx.globalAlpha = 1;
-  } else if (pet === "octopus") {
-    eye(0.38, 0.34); eye(0.62, 0.34); smile(0.5, 0.44, e * 0.8);
-    ctx.globalAlpha = 0.7; for (const u of [0.28, 0.72]) { const [cx, cy] = P_(u, 0.46); ell(ctx, cx, cy, e * 0.6, e * 0.35, P.pink); } ctx.globalAlpha = 1;
-  } else if (pet === "whale") {
-    eye(0.18, 0.56); smile(0.16, 0.64, e * 1.4, 0.3, 2.6);
-    ctx.globalAlpha = 0.7; const [cx, cy] = P_(0.3, 0.7); ell(ctx, cx, cy, e * 0.7, e * 0.4, P.pink); ctx.globalAlpha = 1;
-  } else if (pet === "turtle") {
-    eye(0.88, 0.45, 0.8); smile(0.86, 0.5, e * 0.8, 0.2, 2.4);
-  } else if (pet === "fish") {
-    eye(0.18, 0.44); smile(0.12, 0.54, e * 1.1, 0.4, 2.6);
-  } else {
-    eye(0.18, 0.5); smile(0.16, 0.56, e * 1.5, 0.3, 2.8);
-    ctx.globalAlpha = 0.5; for (let i = 0; i < 3; i++) { const [cx, cy] = P_(0.32 + i * 0.035, 0.55); capsule(ctx, cx, cy, 3, h * 0.1, P.ink); } ctx.globalAlpha = 1;
-  }
-}
-function sandSurface(ctx, x0, x1, y, phase, mound) {
-  ctx.beginPath();
-  for (let x = x0 - 4, first = true; x <= x1 + 6; x += 6) {
-    let yy = y + Math.sin(x / 22 + phase) * 4;
-    if (mound != null) yy -= 9 * Math.exp(-(((x - mound) / 22) ** 2));
-    first ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy); first = false;
-  }
-}
-/** sand jar: `fill` is 0...1; when `live` it pours with a stream and wavy layers (one per zone) */
-function drawSandJar(ctx, pet, R, fill, t, opts = {}) {
-  const A = jarAssets(pet, R.w, R.h), { pad, dpr } = A, live = !!opts.live;
-  const show = opts.show == null ? 1 : opts.show;     // 0 = only the sand is visible (mystery shape)
-  const cw = A.mask.width / dpr, chh = A.mask.height / dpr, ox = R.x - pad, oy = R.y - pad;
-  // shadow + glass
-  const tc = A.tctx; tc.clearRect(0, 0, cw, chh);
-  tc.globalCompositeOperation = "source-over"; tc.drawImage(A.mask, 0, 0, cw, chh);
-  tc.globalCompositeOperation = "source-in"; tc.fillStyle = "rgba(0,0,0,0.25)"; tc.fillRect(0, 0, cw, chh);
-  ctx.globalAlpha = show; ctx.drawImage(A.tmp, ox, oy + 5, cw, chh); ctx.globalAlpha = 1;
-  tc.globalCompositeOperation = "source-over"; tc.clearRect(0, 0, cw, chh); tc.drawImage(A.mask, 0, 0, cw, chh);
-  tc.globalCompositeOperation = "source-in"; tc.fillStyle = opts.glass || "rgba(255,255,255,0.1)"; tc.fillRect(0, 0, cw, chh);
-  ctx.globalAlpha = show; ctx.drawImage(A.tmp, ox, oy, cw, chh); ctx.globalAlpha = 1;
-  // sand layers, masked to the jar
-  const layers = live ? 8 : 4, cur = live ? Math.min(Math.floor(fill * 8), 7) : layers - 1;
-  const streamX = R.x + R.w * (JARS[pet].mouth + (live ? 0.1 * Math.sin(t * 0.5) : 0));
-  if (fill > 0) {
-    tc.globalCompositeOperation = "source-over"; tc.clearRect(0, 0, cw, chh);
-    for (let k = cur; k >= 0; k--) {
-      const f = live ? (k === cur ? fill : (k + 1) / 8) : fill * (k + 1) / layers;
-      const top = pad + (live ? A.level(f) : R.h * (1 - f));
-      if (live) sandSurface(tc, pad, pad + R.w, top, k * 1.7, k === cur && opts.pouring ? streamX - ox : null);
-      else { tc.beginPath(); tc.moveTo(0, top); tc.lineTo(cw, top); }
-      tc.lineTo(cw, chh); tc.lineTo(0, chh); tc.closePath(); tc.fillStyle = RAINBOW[k]; tc.fill();
-      if (live) { sandSurface(tc, pad, pad + R.w, top, k * 1.7, k === cur && opts.pouring ? streamX - ox : null); tc.lineWidth = 3; tc.strokeStyle = "rgba(255,255,255,0.35)"; tc.stroke(); }
-    }
-    tc.globalCompositeOperation = "destination-in"; tc.drawImage(A.mask, 0, 0, cw, chh);
-    tc.globalCompositeOperation = "source-over";
-    ctx.drawImage(A.tmp, ox, oy, cw, chh);
-  }
-  // pouring stream
-  if (live && opts.pouring) {
-    const level = R.y + A.level(fill), col = RAINBOW[cur];
-    fillRR(ctx, streamX - 3, 0, 6, Math.max(level - 4, 0), 3, col);
-    for (let g = 0; g < 10; g++) {
-      const span = Math.max(level, 1), gy = (t * 260 + g * span / 10) % span;
-      circ(ctx, streamX + Math.sin(g * 2.3 + t * 3) * 5, gy, 2, col);
-    }
-  }
-  if (show <= 0) return;
-  ctx.globalAlpha = 0.92 * show; ctx.drawImage(A.outline, ox, oy, cw, chh);
-  if (live) { ctx.globalAlpha = 0.4 * show; capsule(ctx, R.x + R.w * 0.2, R.y + R.h * 0.62, 9, R.h * 0.22, "#fff", 12); }
-  ctx.globalAlpha = show; drawJarFace(ctx, pet, R.x, R.y, R.w, R.h); ctx.globalAlpha = 1;
 }
 function drawSandTimer(ctx, w, h, sess, t) {
-  const R = jarRect(sess.pet, w, h);
-  const show = sess.theme.mystery ? Math.min(Math.max((sess.progress - 0.955) / 0.03, 0), 1) : 1;
-  drawSandJar(ctx, sess.pet, R, sess.progress, t, { live: true, pouring: sess.progress < 1 && !sess.paused, show });
-  return R.y + R.h;
+  const bw = Math.min(w, (h - 8) / 1.2), bh = bw * 1.2, bx = (w - bw) / 2, by = (h - 8 - bh) / 2, cr = 22, p = sess.progress, m = sandModel(sess.pet, bw), { W, H, k } = m;
+  const show = Math.min(Math.max((p - 0.955) / 0.035, 0), 1), fill = Math.min(p / 0.96, 1), cur = Math.min(Math.floor(fill * 8), 7), pouring = fill < 1 && !sess.paused;
+  fillRR(ctx, bx, by + 5, bw, bh, cr, P.border);
+  ctx.save(); rrect(ctx, bx, by, bw, bh, cr); ctx.clip();
+  ctx.drawImage(m.scene, bx, by, bw, bh);
+  const streamX = (50 + 9 * Math.sin(t * 0.7)) * k, y = m.level(fill), T = m.tx;
+  if (fill >= 1) ctx.drawImage(m.sand, bx, by, bw, bh);
+  else if (fill > 0) {
+    T.globalCompositeOperation = "source-over"; T.clearRect(0, 0, W, H); sandSurface(T, 0, W, y, cur * 1.7, k, pouring ? streamX : null); T.lineTo(W, H); T.lineTo(0, H); T.closePath(); T.fillStyle = "#fff"; T.fill();
+    T.globalCompositeOperation = "source-in"; T.drawImage(m.sand, 0, 0); ctx.drawImage(m.tmp, bx, by, bw, bh);
+  }
+  if (pouring) {
+    const s = bw / W, sx = bx + streamX * s, end = by + y * s, col = RAINBOW[cur];
+    fillRR(ctx, sx - 2.5, by - 4, 5, Math.max(end - by + 2, 0), 2.5, col);
+    for (let g = 0; g < 16; g++) { const span = Math.max(end - by, 1), gy = by + (t * 260 + g * span / 16) % span; circ(ctx, sx + Math.sin(g * 2.3 + t * 3) * 5, gy, 1 + g % 3 * 0.5, g % 4 ? col : "#fff"); }
+  }
+  if (show > 0) { ctx.globalAlpha = show; ctx.drawImage(m.done, bx, by, bw, bh); ctx.globalAlpha = 1; }
+  ctx.restore();
+  rrect(ctx, bx, by, bw, bh, cr); ctx.lineWidth = 4; ctx.strokeStyle = "#fff"; ctx.stroke();
+  return by + bh;
 }
 
 // ---- Secret Picture: tiles flip to reveal a painted animal (critters.js)
@@ -934,99 +803,8 @@ function drawTiles(ctx, w, h, sess, t) {
   return by + bh;
 }
 
-// ---- Dino coloring book: a crayon colors in the dinosaur, one part at a time
-// Pictures are drawn on a 120 x 90 page. Each region is one closed outline:
-// ["M",x,y] move, ["L",x,y] line, ["Q",cx,cy,x,y] curve, ["C",c1x,c1y,c2x,c2y,x,y] curve, ["E",cx,cy,rx,ry] ellipse, ["Z"] close.
-const INK = "#2B3A40", PAPER = "#FFFDF6";
-const SCENE_GROUND = { color: "#F2C27B", d: [["M", 0, 80], ["Q", 30, 72, 62, 79], ["Q", 92, 86, 120, 76], ["L", 120, 90], ["L", 0, 90], ["Z"]] };
-const SCENE_SUN = { color: P.yellow, d: [["E", 15, 14, 9, 9]] };
-const DINOS = {
-  trex: { name: "T. rex", eye: [88, 18], mouth: [[92, 27], [103, 25]], regions: [
-    { color: P.greenLip, d: [["M", 47, 60], ["L", 58, 60], ["L", 60, 79], ["Q", 54, 81, 49, 79], ["Z"]] },
-    { color: P.greenLip, d: [["M", 60, 61], ["L", 70, 61], ["L", 71, 79], ["Q", 65, 81, 60, 79], ["Z"]] },
-    { color: P.green, d: [["M", 4, 60], ["Q", 24, 50, 42, 44], ["C", 54, 40, 62, 38, 68, 30], ["L", 80, 33], ["C", 80, 45, 77, 56, 70, 63], ["C", 63, 70, 50, 71, 41, 69], ["Q", 24, 67, 4, 60], ["Z"]] },
-    { color: P.green, d: [["M", 66, 24], ["C", 67, 12, 84, 8, 97, 12], ["C", 106, 15, 108, 22, 105, 27], ["L", 91, 29], ["C", 90, 34, 84, 36, 77, 36], ["C", 69, 35, 65, 31, 66, 24], ["Z"]] },
-    { color: P.yellow, d: [["M", 30, 62], ["C", 42, 66, 58, 66, 70, 57], ["C", 67, 66, 57, 70, 46, 69], ["Q", 37, 68, 30, 62], ["Z"]] },
-    { color: P.orange, d: [["M", 24, 52], ["L", 28, 44], ["L", 32, 49], ["L", 37, 41], ["L", 41, 46], ["L", 47, 38], ["L", 50, 43], ["L", 56, 36], ["L", 58, 41], ["Q", 42, 46, 24, 52], ["Z"]] },
-    { color: P.greenLip, d: [["M", 74, 42], ["Q", 82, 42, 84, 48], ["L", 81, 50], ["Q", 79, 46, 74, 47], ["Z"]] },
-  ] },
-  triceratops: { name: "Triceratops", eye: [89, 45], mouth: [[98, 56], [106, 54]], regions: [
-    { color: P.purpleLip, d: [["M", 30, 62], ["L", 40, 62], ["L", 40, 80], ["Q", 35, 82, 30, 80], ["Z"]] },
-    { color: P.purpleLip, d: [["M", 62, 62], ["L", 72, 62], ["L", 72, 80], ["Q", 67, 82, 62, 80], ["Z"]] },
-    { color: P.purpleLip, d: [["M", 18, 66], ["L", 28, 66], ["L", 28, 80], ["Q", 23, 82, 18, 80], ["Z"]] },
-    { color: P.purpleLip, d: [["M", 50, 66], ["L", 60, 66], ["L", 60, 80], ["Q", 55, 82, 50, 80], ["Z"]] },
-    { color: P.purple, d: [["M", 6, 56], ["Q", 14, 52, 22, 50], ["C", 30, 34, 62, 32, 76, 42], ["C", 80, 52, 78, 64, 68, 68], ["C", 52, 72, 32, 72, 22, 64], ["Q", 14, 60, 6, 56], ["Z"]] },
-    { color: P.pink, d: [["M", 70, 46], ["C", 66, 30, 74, 18, 84, 22], ["C", 92, 26, 92, 40, 88, 48], ["Q", 80, 52, 70, 46], ["Z"]] },
-    { color: P.purple, d: [["M", 76, 44], ["C", 84, 38, 98, 42, 106, 50], ["Q", 112, 56, 106, 60], ["C", 98, 63, 86, 62, 80, 58], ["C", 74, 55, 72, 48, 76, 44], ["Z"]] },
-    { color: "#FFF4D6", d: [["M", 86, 40], ["Q", 92, 28, 106, 24], ["Q", 98, 34, 92, 42], ["Z"]] },
-    { color: "#FFF4D6", d: [["M", 104, 50], ["Q", 112, 42, 116, 38], ["Q", 114, 46, 108, 53], ["Z"]] },
-  ] },
-  stego: { name: "Stegosaurus", eye: [97, 50], mouth: [[99, 57], [106, 56]], regions: [
-    { color: P.orange, d: [["M", 30, 40], ["L", 34, 24], ["L", 42, 36], ["L", 48, 18], ["L", 56, 34], ["L", 64, 20], ["L", 70, 36], ["L", 78, 28], ["L", 80, 44], ["Z"]] },
-    { color: P.blueLip, d: [["M", 32, 62], ["L", 42, 62], ["L", 42, 80], ["Q", 37, 82, 32, 80], ["Z"]] },
-    { color: P.blueLip, d: [["M", 66, 62], ["L", 76, 62], ["L", 76, 80], ["Q", 71, 82, 66, 80], ["Z"]] },
-    { color: P.blueLip, d: [["M", 20, 66], ["L", 30, 64], ["L", 31, 80], ["Q", 26, 82, 21, 80], ["Z"]] },
-    { color: P.blueLip, d: [["M", 54, 66], ["L", 64, 66], ["L", 64, 80], ["Q", 59, 82, 54, 80], ["Z"]] },
-    { color: P.blue, d: [["M", 2, 50], ["L", 12, 48], ["Q", 26, 34, 52, 34], ["C", 74, 34, 86, 42, 92, 50], ["C", 98, 46, 108, 48, 110, 54], ["C", 110, 60, 100, 62, 92, 60], ["C", 84, 68, 64, 70, 48, 68], ["Q", 26, 66, 12, 56], ["L", 2, 50], ["Z"]] },
-    { color: "#A6F04A", d: [["M", 24, 60], ["C", 40, 66, 66, 66, 84, 60], ["C", 72, 68, 50, 70, 36, 66], ["Z"]] },
-    { color: "#FFF4D6", d: [["M", 2, 50], ["L", 0, 42], ["L", 7, 48], ["L", 4, 38], ["L", 11, 47], ["Z"]] },
-  ] },
-  longneck: { name: "Long-neck", eye: [101, 14], mouth: [[104, 19], [110, 18]], regions: [
-    { color: P.tealLip, d: [["M", 30, 62], ["L", 40, 62], ["L", 40, 80], ["Q", 35, 82, 30, 80], ["Z"]] },
-    { color: P.tealLip, d: [["M", 62, 62], ["L", 72, 62], ["L", 72, 80], ["Q", 67, 82, 62, 80], ["Z"]] },
-    { color: P.tealLip, d: [["M", 20, 64], ["L", 30, 64], ["L", 30, 80], ["Q", 25, 82, 20, 80], ["Z"]] },
-    { color: P.tealLip, d: [["M", 52, 66], ["L", 62, 66], ["L", 62, 80], ["Q", 57, 82, 52, 80], ["Z"]] },
-    { color: P.teal, d: [["M", 2, 62], ["Q", 14, 54, 24, 50], ["C", 32, 38, 60, 36, 72, 44], ["C", 80, 34, 84, 20, 92, 12], ["C", 98, 6, 110, 8, 112, 14], ["C", 114, 20, 106, 22, 100, 22], ["C", 92, 30, 88, 46, 80, 58], ["C", 72, 70, 44, 72, 28, 66], ["Q", 14, 64, 2, 62], ["Z"]] },
-    { color: P.yellow, d: [["M", 30, 64], ["C", 44, 68, 64, 66, 76, 58], ["C", 70, 68, 50, 72, 36, 68], ["Z"]] },
-    { color: P.pink, d: [["E", 40, 46, 5, 3.5], ], },
-    { color: P.pink, d: [["E", 54, 43, 5, 3.5]] },
-    { color: P.pink, d: [["E", 66, 47, 4.5, 3]] },
-  ] },
-};
-const DINO_ORDER = ["trex", "triceratops", "stego", "longneck"];
-function regionPath(ctx, d, ox, oy, k) {
-  ctx.beginPath();
-  for (const c of d) {
-    const X = v => ox + v * k;
-    if (c[0] === "M") ctx.moveTo(X(c[1]), oy + c[2] * k);
-    else if (c[0] === "L") ctx.lineTo(X(c[1]), oy + c[2] * k);
-    else if (c[0] === "Q") ctx.quadraticCurveTo(X(c[1]), oy + c[2] * k, X(c[3]), oy + c[4] * k);
-    else if (c[0] === "C") ctx.bezierCurveTo(X(c[1]), oy + c[2] * k, X(c[3]), oy + c[4] * k, X(c[5]), oy + c[6] * k);
-    else if (c[0] === "E") { ctx.moveTo(X(c[1] + c[3]), oy + c[2] * k); ctx.ellipse(X(c[1]), oy + c[2] * k, c[3] * k, c[4] * k, 0, 0, Math.PI * 2); }
-    else if (c[0] === "Z") ctx.closePath();
-  }
-}
-function regionBox(d) {
-  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  const add = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
-  for (const c of d) {
-    if (c[0] === "E") { add(c[1] - c[3], c[2] - c[4]); add(c[1] + c[3], c[2] + c[4]); }
-    else for (let i = 1; i + 1 < c.length; i += 2) add(c[i], c[i + 1]);
-  }
-  return { x0, y0, x1, y1 };
-}
-/** the order things get colored in: the dinosaur's parts first, then the ground, then the sun */
-function coloringPlan(dinoId) {
-  const dino = DINOS[dinoId];
-  const regions = [...dino.regions, SCENE_GROUND, SCENE_SUN].map(r => {
-    const b = regionBox(r.d);
-    return { ...r, box: b, weight: Math.pow(Math.max((b.x1 - b.x0) * (b.y1 - b.y0), 20), 0.55) };
-  });
-  const total = regions.reduce((a, r) => a + r.weight, 0);
-  let acc = 0;
-  regions.forEach(r => { r.start = acc / total; acc += r.weight; r.end = acc / total; });
-  return { dino, regions, drawOrder: [SCENE_SUN, SCENE_GROUND, ...dino.regions].map(src => regions.find(r => r.d === src.d)) };
-}
-/** zig-zag crayon path that covers a region's box; returns points in page units */
-function scribble(box, spacing) {
-  const pts = [], pad = spacing * 0.6;
-  let left = true;
-  for (let y = box.y0 - pad; y <= box.y1 + pad + spacing; y += spacing) {
-    pts.push(left ? [box.x0 - pad, y] : [box.x1 + pad, y + spacing * 0.5]);
-    left = !left;
-  }
-  return pts;
-}
+// ---- Dino coloring book: a crayon colors in the page, one part at a time (pages are in dinos.js)
+const PAPER = Dinos.PAPER, DINO_ORDER = Dinos.ORDER;
 function polyPrefix(pts, f) {
   const lens = [0];
   for (let i = 1; i < pts.length; i++) lens.push(lens[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
@@ -1048,49 +826,18 @@ function drawCrayon(ctx, x, y, color, lip, t) {
   ctx.globalAlpha = 0.35; fillRR(ctx, -5, -52, 3, 38, 1.5, "#fff"); ctx.globalAlpha = 1;
   ctx.restore();
 }
-/** draws the coloring page into a box; `p` 0...1 is how much is colored in */
-function drawColoringPage(ctx, dinoId, x, y, w, h, p, t, live) {
-  const plan = coloringPlan(dinoId), k = w / 120;
-  // paper card with a chunky edge
-  const cr = Math.min(22, w * 0.1);
-  fillRR(ctx, x, y + 5, w, h, cr, P.border); fillRR(ctx, x, y, w, h, cr, PAPER);
-  ctx.save(); rrect(ctx, x, y, w, h, cr); ctx.clip();
-  const lw = Math.max(2, 1.6 * k), spacing = 4.2;
-  let tip = null;
-  for (const r of plan.drawOrder) {
-    regionPath(ctx, r.d, x, y, k); ctx.fillStyle = PAPER; ctx.fill();
-    const f = (p - r.start) / (r.end - r.start);
-    if (f >= 1) { ctx.fillStyle = r.color; ctx.fill(); }
-    else if (f > 0) {
-      const pts = scribble(r.box, spacing), part = polyPrefix(pts, f);
-      ctx.save(); regionPath(ctx, r.d, x, y, k); ctx.clip();
-      ctx.beginPath(); part.forEach(([px, py], i) => i ? ctx.lineTo(x + px * k, y + py * k) : ctx.moveTo(x + px * k, y + py * k));
-      ctx.lineWidth = spacing * k * 1.5; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = r.color; ctx.stroke();
-      ctx.restore();
-      const last = part[part.length - 1]; tip = { x: x + last[0] * k, y: y + last[1] * k, color: r.color };
-    }
-    regionPath(ctx, r.d, x, y, k); ctx.lineWidth = lw; ctx.lineJoin = "round"; ctx.strokeStyle = INK; ctx.stroke();
-  }
-  // eye and smile are printed on the page
-  const d = plan.dino, [ex, ey] = d.eye;
-  circ(ctx, x + ex * k, y + ey * k, 3.2 * k, "#fff"); ctx.lineWidth = lw * 0.8; ctx.strokeStyle = INK; ctx.stroke();
-  circ(ctx, x + (ex + 0.6) * k, y + ey * k, 1.7 * k, INK); circ(ctx, x + (ex + 1.1) * k, y + (ey - 0.7) * k, 0.6 * k, "#fff");
-  ctx.beginPath(); ctx.moveTo(x + d.mouth[0][0] * k, y + d.mouth[0][1] * k);
-  ctx.quadraticCurveTo(x + (d.mouth[0][0] + d.mouth[1][0]) / 2 * k, y + (Math.max(d.mouth[0][1], d.mouth[1][1]) + 3) * k, x + d.mouth[1][0] * k, y + d.mouth[1][1] * k);
-  ctx.lineWidth = lw; ctx.lineCap = "round"; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineCap = "butt";
-  ctx.restore();
-  rrect(ctx, x, y, w, h, cr); ctx.lineWidth = 3; ctx.strokeStyle = P.border; ctx.stroke();
-  if (live && tip && p < 1) drawCrayon(ctx, tip.x, tip.y, tip.color, shade(tip.color), t);
-}
 function shade(hex) {
   const n = parseInt(hex.slice(1), 16), f = 0.8;
   return "#" + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * f).toString(16).padStart(2, "0")).join("");
 }
 function drawColoringTimer(ctx, w, h, sess, t) {
-  const aspect = 120 / 90; let bw = w, bh = bw / aspect;
-  if (bh > h - 8) { bh = h - 8; bw = bh * aspect; }
-  const bx = (w - bw) / 2, by = (h - 8 - bh) / 2;
-  drawColoringPage(ctx, sess.pet, bx, by, bw, bh, sess.progress, t, !sess.paused);
+  const bw = Math.min(w, (h - 8) / 1.2), bh = bw * 1.2, bx = (w - bw) / 2, by = (h - 8 - bh) / 2, cr = 22;
+  fillRR(ctx, bx, by + 5, bw, bh, cr, P.border);
+  ctx.save(); rrect(ctx, bx, by, bw, bh, cr); ctx.clip();
+  const tip = Dinos.draw(ctx, sess.pet, bx, by, bw, sess.progress);
+  ctx.restore();
+  rrect(ctx, bx, by, bw, bh, cr); ctx.lineWidth = 4; ctx.strokeStyle = "#fff"; ctx.stroke();
+  if (tip && !sess.paused) drawCrayon(ctx, tip.x, tip.y, tip.color, shade(tip.color), t);
   return by + bh;
 }
 
@@ -1904,9 +1651,7 @@ function drawThemeIcon(ctx, w, h, theme, t) {
     return;
   }
   if (theme.timer === "sandJar") {
-    const pet = variants.current(theme), a = JARS[pet].aspect;
-    let jw = w * 0.96, jh = jw / a; if (jh > h * 0.92) { jh = h * 0.92; jw = jh * a; }
-    if (theme.mystery) {
+    {
       // just a heap of rainbow sand and a question mark: no hint of the animal's shape
       const bx = w / 2, by = h * 0.86, bw = w * 0.42;
       for (let k = 3; k >= 0; k--) {
@@ -1915,7 +1660,7 @@ function drawThemeIcon(ctx, w, h, theme, t) {
         ctx.quadraticCurveTo(bx + bw * 0.5, top - h * 0.02, bx + bw, by); ctx.closePath(); ctx.fillStyle = RAINBOW[k]; ctx.fill();
       }
       drawMystery(ctx, w, h, 0.36, 0.52);
-    } else drawSandJar(ctx, pet, { x: (w - jw) / 2, y: (h - jh) / 2, w: jw, h: jh }, 0.5, t, {});
+    }
     return;
   }
   // tiles: 5x5, all still face down, so the pet stays a secret
@@ -3033,9 +2778,6 @@ const UI = {
     AudioEngine.loadTheme(th.id);
   },
   tagline(th) {
-    const list = variants.list(th);
-    if (th.mystery) return th.id === "ocean" ? "Guess the sea creature hiding in the sand!" : "Guess the animal hiding in the sand!";
-    if (th.timer === "sandJar" && list.length > 1) return `Fill the ${VARIANT_NAMES[variants.current(th)].toLowerCase()} jar with rainbow sand!`;
     if (th.timer === "tiles") return `Flip the tiles to find secret pet #${variants.index(th) + 1}!`;
     if (th.timer === "coloring") return "Which dinosaur will you color in?";
     return th.tagline;

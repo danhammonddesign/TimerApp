@@ -1,4 +1,4 @@
-// Secret Picture animals: storybook paintings, drawn in code on a page 100 wide and 120 tall.
+// Secret Picture and Sand Art animals: storybook paintings, drawn in code on a page 100 wide and 120 tall.
 // Each has a painted scene, a little sitting body, and a big tilted head.
 const Critters = (() => {
   const TAU = Math.PI * 2, deg = a => a * Math.PI / 180;
@@ -124,10 +124,12 @@ const Critters = (() => {
     const p = oval(cx, cy, s * 0.92, s * 1.06); flat(x, p, INKY); x.save(); x.clip(p); glow(x, cx + s * 0.1, cy + s * 0.95, s * 0.95, "#D9742E", 0.95); x.restore();
     flat(x, oval(cx - s * 0.28, cy - s * 0.42, s * 0.3, s * 0.33), "#FFFFFF"); flat(x, oval(cx + s * 0.36, cy - s * 0.1, s * 0.12, s * 0.12), "#FFFFFF", 0.9);
   }
-  function cheek(x, cx, cy, s = 4, c = CHEEK) { flat(x, oval(cx, cy, s, s * 0.82), c, 0.62); for (const d of [-0.25, 0.2]) line(x, fade("#B8401C", 0.4), 0.35, cx + d * s, cy - s * 0.42, cx + d * s + 0.2, cy - s * 0.1); }
+  let rosy = false;       // brighter cheeks, to show up on rainbow sand
+  function cheek(x, cx, cy, s = 4, c = CHEEK) { flat(x, oval(cx, cy, s, s * 0.82), rosy ? "#FF6F91" : c, rosy ? 0.9 : 0.62); for (const d of [-0.25, 0.2]) line(x, fade("#B8401C", 0.4), 0.35, cx + d * s, cy - s * 0.42, cx + d * s + 0.2, cy - s * 0.1); }
   const smile = (x, cy, w = 3.2, c = "#5B3424") => { line(x, c, 0.7, -w, cy - 0.3, -w * 0.5, cy + w * 0.55, 0, cy); line(x, c, 0.7, 0, cy, w * 0.5, cy + w * 0.55, w, cy - 0.3); };
   function nose(x, cy, w, h, c = "#4A2A22") { flat(x, soft([[-w, cy - h], [w, cy - h], [w * 0.75, cy + h * 0.6], [0, cy + h * 1.3], [-w * 0.75, cy + h * 0.6]]), c); flat(x, oval(-w * 0.3, cy - h * 0.45, w * 0.3, h * 0.22), "#FFFFFF", 0.35); }
-  const whiskers = (x, c = "#FFFFFF") => { for (const k of [-1, 1]) for (const d of [0, 1]) line(x, fade(c, 0.75), 0.4, k * 15, 11 + d * 3, k * 22, 10 + d * 4, k * 30, 10.5 + d * 5); };
+  let plain = false;      // true while only the animal's shape is wanted
+  const whiskers = (x, c = "#FFFFFF") => { if (plain) return; for (const k of [-1, 1]) for (const d of [0, 1]) line(x, fade(c, 0.75), 0.4, k * 15, 11 + d * 3, k * 22, 10 + d * 4, k * 30, 10.5 + d * 5); };
   const stripes = (x, c, list) => { for (const s of list) flat(x, soft(s), c, 0.85); };
   const HEADFUR = [[18, 2.5, 8], [32, 3.5, 8], [46, 2.2, 6], [162, 2.5, -8], [148, 3.5, -8], [134, 2.2, -6], [264, 4.5, 12], [276, 5.5, 10], [288, 3, 8]];
 
@@ -202,7 +204,8 @@ const Critters = (() => {
       mask(x) { two(k => paint(x, oval(k * 4.6, 12.5, 6.4, 5.4), "#FFF0D4", [k * 4.6 - 6, 7, 12, 11], { n: 4, deep: 0.2 })); },
       face(x) { two(k => { eye(x, k * 11, 1, 4.6); cheek(x, k * 17.5, 9.5); }); flat(x, oval(0, 17, 2.4, 2), "#D9605A"); smile(x, 13, 3.8); nose(x, 7.5, 3.4, 2.1, "#8A3F2C"); } },
     elephant: { name: "Elephant", c: "#93A8BC", sky: ["#E3DDBE", "#A9B98C"], tilt: -6, ears: ["fan", "#E9B3AE"], smooth: true, flower: [14, -21], belly: "#B6C6D4", rx: 26, ry: 23, tufts: [[258, 4, 8], [270, 5, 8], [282, 4, 8]],
-      face(x) { two(k => { eye(x, k * 12.5, 0, 4.7); cheek(x, k * 18.5, 9); }); smile(x, 15, 7, "#56677A"); paint(x, soft([[-5.5, 1], [5.5, 1], [6, 14], [5.5, 24], [11, 27], [15, 23], [18, 26], [13, 34], [2, 34], [-4, 26], [-5.5, 14]]), "#93A8BC", [-6, 2, 24, 32], { n: 10 }); for (let i = 0; i < 5; i++) line(x, fade("#5A6E84", 0.5), 0.55, -3.6 + i * 0.2, 9 + i * 4, 0, 10.6 + i * 4, 3.6 + i * 0.2, 9 + i * 4); } },
+      over(x) { const p = soft([[-5.5, 1], [5.5, 1], [6, 14], [5.5, 24], [11, 27], [15, 23], [18, 26], [13, 34], [2, 34], [-4, 26], [-5.5, 14]]); x.lineWidth = 2.2; x.strokeStyle = "#566B82"; x.stroke(p); paint(x, p, "#A9BCCD", [-6, 2, 24, 32], { n: 10 }); for (let i = 0; i < 5; i++) line(x, fade("#3F546A", 0.75), 0.7, -3.6 + i * 0.2, 9 + i * 4, 0, 10.6 + i * 4, 3.6 + i * 0.2, 9 + i * 4); },
+      face(x) { two(k => { eye(x, k * 12.5, 0, 4.7); cheek(x, k * 18.5, 9); }); } },
     fawn: { name: "Baby Deer", c: "#CB8A54", sky: ["#DCE3B4", "#8FAE78"], tilt: 8, ears: ["leafy", "#F8D3BC"], tail: "puff", belly: CREAM, flower: [-15, -21], spots: true,
       mask(x) { paint(x, oval(0, 15, 13, 10), CREAM, [-13, 5, 26, 20], { n: 8, deep: 0.25 }); two(k => flat(x, oval(k * 12, 2, 7.6, 8.4), "#FBE6CB", 0.75)); for (const [u, v] of [[-5, -17], [1, -20], [6, -16], [0, -14]]) flat(x, oval(u, v, 1.3, 1.1), "#FFF3DC"); },
       face(x) { two(k => { eye(x, k * 12.5, 2, 5); cheek(x, k * 19.5, 11.5); }); nose(x, 9, 3.4, 2.3, "#33211E"); smile(x, 14.5, 3.2); } },
@@ -218,6 +221,49 @@ const Critters = (() => {
     axolotl: { name: "Axolotl", c: "#F7B6BE", sky: ["#BFE6E6", "#6DB5BE"], place: "pond", tilt: 7, hy: 57, ears: ["gills"], smooth: true, belly: "#FFE3E0", sq: 2.3, tufts: [], lo: "#C65A78",
       face(x) { for (const [u, v] of [[-6, -15], [4, -17], [0, -12], [9, -13]]) flat(x, oval(u, v, 1, 0.8), "#E07F92", 0.7); two(k => { eye(x, k * 15, 2, 4.4); cheek(x, k * 20, 9.5, 4.3, "#F0607A"); }); line(x, "#A8405A", 0.9, -8, 8, 0, 14.5, 8, 8); } },
   };
+  // ------------------------------------------------ more animals, just for Sand Art
+  const tube = (x, d, w, c) => { const p = new Path2D(d); x.lineCap = x.lineJoin = "round"; x.lineWidth = w; x.strokeStyle = mix(c, "#4A2030", 0.35); x.stroke(p); x.lineWidth = w * 0.78; x.strokeStyle = c; x.stroke(p); x.save(); x.translate(-w * 0.12, -w * 0.14); x.lineWidth = w * 0.2; x.strokeStyle = fade("#FFF6D8", 0.45); x.stroke(p); x.restore(); };
+  const place = (x, u, v, f) => { x.save(); x.translate(u, v); f(); x.restore(); };
+  const SAND = {
+    pig: { name: "Piggy", c: "#F6A9B4", tilt: -7, ears: ["point", 19, -15, 8.5, 13, "#E9818F"], belly: "#FFD9DA", lo: "#B8506A", tail: "curl", smooth: true,
+      face(x) { two(k => { eye(x, k * 13, 0, 4.9); cheek(x, k * 20, 9); }); paint(x, oval(0, 8, 9, 6.4), "#F08497", [-9, 2, 18, 13], { n: 0 }); two(k => flat(x, oval(k * 3.2, 8, 1.5, 2.3), "#8E3B50")); smile(x, 17, 3.6); } },
+    bear: { name: "Bear", c: "#A9714A", tilt: 7, ears: ["round", 22, -19, 9, "#E9B58C"], belly: "#E9C79C",
+      mask(x) { paint(x, oval(0, 12, 13, 10), "#F3D9B4", [-13, 2, 26, 20], { n: 8, deep: 0.25 }); },
+      face(x) { two(k => { eye(x, k * 12.5, 0, 4.8); cheek(x, k * 19.5, 10); }); nose(x, 8, 3.8, 2.5, "#33211E"); smile(x, 13.5, 3.6); } },
+    mouse: { name: "Mouse", c: "#A9A7B5", tilt: -7, ears: ["round", 27, -17, 14, "#F4B3B8"], belly: "#EFEAF0", tail: "curl", rx: 26, ry: 22,
+      face(x) { whiskers(x); two(k => { eye(x, k * 11.5, 1, 4.9); cheek(x, k * 18, 10); }); nose(x, 8, 2.4, 1.9, "#E7717F"); smile(x, 12.5, 3.2); } },
+    turtle: { name: "Turtle", c: "#8CC46A", tilt: 6, tail: "shell", ear: "#A8743F", belly: "#F3E6A4", smooth: true, rx: 27, ry: 23, tufts: [],
+      face(x) { two(k => { eye(x, k * 13, 0, 5.2); cheek(x, k * 19.5, 10); flat(x, oval(k * 1.7, 7, 0.6, 0.8), "#456A34"); }); line(x, "#456A34", 0.9, -6, 11, 0, 16.5, 6, 11); } },
+    octopus: { name: "Octopus", c: "#B98BE0", custom(x) {
+        for (const d of ["M30,62 C18,70 6,70 9,82 C11,90 20,88 18,81", "M70,62 C82,70 94,70 91,82 C89,90 80,88 82,81", "M36,70 C30,82 16,88 22,99 C26,105 35,100 31,94", "M64,70 C70,82 84,88 78,99 C74,105 65,100 69,94", "M45,72 C44,86 34,96 42,106 C47,110 53,104 49,99", "M56,72 C56,84 64,92 59,103"]) tube(x, d, 11, "#B98BE0");
+        paint(x, fur(50, 45, 29, 29, [], 0.05, 2.1), "#B98BE0", [21, 16, 58, 58], { n: 60 }); for (const [u, v, r] of [[36, 26, 3], [43, 21, 2], [63, 24, 2.6], [57, 30, 1.6], [70, 33, 1.8]]) flat(x, oval(u, v, r, r * 0.8), "#8E5CC0", 0.6);
+        for (const [u, v] of [[26, 97], [28, 91], [74, 97], [72, 91], [43, 103], [44, 95], [13, 83], [87, 83]]) flat(x, oval(u, v, 1.5, 1.4), "#F4DDFB"); },
+      face(x) { place(x, 50, 46, () => { two(k => { eye(x, k * 12.5, 2, 5.6); cheek(x, k * 20, 11, 4.3); }); smile(x, 12, 4); }); } },
+    shark: { name: "Shark", c: "#7FA3BC", lo: "#3C5A7A", custom(x) {
+        paint(x, soft([[62, 92], [80, 98], [92, 84], [97, 94], [90, 100], [98, 110], [82, 108], [62, 106]]), "#7FA3BC", [60, 84, 38, 26], { n: 14 });
+        paint(x, soft([[40, 26], [46, 8], [60, 2], [60, 16], [66, 28]]), "#6A90AC", [40, 4, 26, 24], { n: 10 });
+        two(k => paint(x, soft([[50 + k * 26, 62], [50 + k * 44, 70], [50 + k * 46, 86], [50 + k * 36, 84], [50 + k * 24, 80]]), "#6A90AC", [50 + k * 35 - 11, 62, 22, 24], { n: 10 }));
+        const p = fur(50, 63, 31, 45, [], 0.1, 2.2); paint(x, p, "#7FA3BC", [18, 18, 64, 92], { n: 70, lo: "#3C5A7A" }); x.save(); x.clip(p); paint(x, oval(50, 90, 23, 33), "#F6F3EA", [27, 57, 46, 60], { n: 14, deep: 0.3 }); x.restore();
+        two(k => { for (let i = 0; i < 3; i++) line(x, fade("#2F4A64", 0.6), 0.9, 50 + k * (27 - i * 0.6), 62 + i * 3.4, 50 + k * (25 - i * 0.6), 64 + i * 3.4, 50 + k * (26 - i * 0.6), 67 + i * 3.4); paint(x, oval(50 + k * 13, 107, 9, 5), "#6A90AC", [50 + k * 13 - 9, 102, 18, 10], { n: 4 }); }); },
+      face(x) { place(x, 50, 45, () => { two(k => { eye(x, k * 14, 0, 5.4); cheek(x, k * 21, 10); }); const m = soft([[-13, 8], [0, 11], [13, 8], [10, 20], [0, 23], [-10, 20]]); flat(x, m, "#A8303C"); x.save(); x.clip(m); flat(x, oval(0, 22, 7, 4), "#F2808A"); for (let i = -3; i <= 3; i++) flat(x, new Path2D(`M${i * 3.6 - 1.7},7 L${i * 3.6},13.4 L${i * 3.6 + 1.7},7 Z`), "#FFFFFF"); x.restore(); two(k => flat(x, oval(k * 2.4, 2.5, 0.7, 0.9), "#3C5A7A")); }); } },
+    whale: { name: "Whale", c: "#6FA8D6", fit: 0.88, shift: -54, custom(x) {
+        tube(x, "M42,34 C42,22 34,16 28,22", 4.4, "#A9DDF2"); tube(x, "M42,34 C42,20 50,14 56,20", 4.4, "#A9DDF2"); for (const [u, v, r] of [[24, 29, 2.4], [60, 27, 2.4], [42, 12, 2.6]]) paint(x, oval(u, v, r, r * 1.2), "#A9DDF2", [u - r, v - r, r * 2, r * 2.4], { n: 0 });
+        paint(x, soft([[70, 74], [82, 66], [84, 54], [76, 46], [74, 36], [86, 40], [90, 48], [94, 40], [104, 36], [102, 48], [94, 56], [94, 74], [80, 92]]), "#6FA8D6", [70, 38, 30, 52], { n: 26 });
+        const p = fur(45, 72, 39, 34, [], 0.06, 2.25); paint(x, p, "#6FA8D6", [5, 38, 80, 68], { n: 70 }); x.save(); x.clip(p); paint(x, oval(42, 101, 40, 20), "#F3F1E6", [2, 82, 80, 30], { n: 10, deep: 0.25 }); for (let i = 0; i < 6; i++) line(x, fade("#7C98B4", 0.6), 0.8, 18 + i * 10, 88, 17 + i * 10.4, 96, 20 + i * 9.6, 106); x.restore();
+        paint(x, soft([[58, 86], [72, 88], [78, 102], [66, 104], [56, 96]]), "#5A93C4", [56, 86, 22, 18], { n: 10 }); },
+      face(x) { place(x, 38, 66, () => { two(k => { eye(x, k * 15, 0, 5.4); cheek(x, k * 22, 9.5, 4.2); }); smile(x, 9, 5); }); } },
+    fish: { name: "Fish", c: "#F59A4A", fit: 0.93, shift: -52, custom(x) {
+        paint(x, soft([[70, 62], [82, 46], [99, 38], [95, 58], [90, 64], [96, 72], [99, 92], [82, 84], [70, 72]]), "#F2803A", [70, 40, 28, 50], { n: 24 }); paint(x, soft([[30, 40], [36, 20], [54, 14], [66, 26], [68, 44]]), "#F2803A", [30, 16, 38, 28], { n: 18 }); paint(x, soft([[40, 92], [42, 108], [56, 110], [62, 94]]), "#F2803A", [40, 92, 22, 18], { n: 8 });
+        const p = fur(44, 66, 37, 33, [], 0, 2.15); paint(x, p, "#F59A4A", [7, 33, 74, 66], { n: 60 }); x.save(); x.clip(p); for (const u of [57, 74]) { line(x, "#4A3A48", 9.4, u, 28, u + 7, 66, u, 104); line(x, "#FFFAF0", 7.4, u, 28, u + 7, 66, u, 104); } x.restore();
+        paint(x, soft([[50, 72], [62, 66], [70, 74], [66, 86], [54, 84]]), "#F2803A", [50, 68, 20, 18], { n: 8 }); for (let i = 0; i < 4; i++) { line(x, fade("#8E3A18", 0.4), 0.7, 74 + i, 64 + i * 2, 94, 50 + i * 11); line(x, fade("#8E3A18", 0.4), 0.7, 42 + i * 7, 32, 42 + i * 6, 21); } },
+      face(x) { place(x, 31, 64, () => { two(k => { eye(x, k * 11, -2, 5.4); cheek(x, k * 16, 8.5, 4); }); smile(x, 9, 4); }); } },
+    crab: { name: "Crab", c: "#EE6A52", custom(x) {
+        two(k => { for (const [a, b, c, d] of [[22, 82, 42, 88], [20, 88, 38, 100], [16, 94, 28, 108]]) tube(x, `M${50 + k * a},${b} Q${50 + k * (c - 3)},${b - 2} ${50 + k * c},${d}`, 5.4, "#E05A46"); tube(x, `M${50 + k * 24},74 Q${50 + k * 42},70 ${50 + k * 37},52`, 7.5, "#E05A46");
+          const q = soft([[50 + k * 30, 52], [50 + k * 25, 36], [50 + k * 32, 22], [50 + k * 37, 25], [50 + k * 35, 37], [50 + k * 42, 27], [50 + k * 48, 32], [50 + k * 47, 46], [50 + k * 40, 55]]); paint(x, q, "#EE6A52", [50 + k * 36 - 12, 22, 24, 33], { n: 14 }); tube(x, `M${50 + k * 10},60 L${50 + k * 11},46`, 5, "#E05A46"); paint(x, oval(50 + k * 11, 42, 8, 8.4), "#EE6A52", [50 + k * 11 - 8, 34, 16, 17], { n: 0 }); });
+        const p = fur(50, 78, 31, 23, [], -0.05, 2.3); paint(x, p, "#EE6A52", [19, 55, 62, 46], { n: 56 }); x.save(); x.clip(p); paint(x, oval(50, 104, 26, 13), "#FFD9B8", [24, 90, 52, 20], { n: 6, deep: 0.2 }); x.restore(); for (const [u, v, r] of [[34, 64, 2], [41, 61, 1.5], [66, 64, 2], [59, 61.4, 1.4]]) flat(x, oval(u, v, r, r * 0.8), "#FFC9A0", 0.8); },
+      face(x) { two(k => { eye(x, 50 + k * 11, 42, 5.8); cheek(x, 50 + k * 17, 78, 4.4); }); place(x, 50, 78, () => { const m = soft([[-7, 0], [0, 1.6], [7, 0], [5, 7], [0, 8.6], [-5, 7]]); flat(x, m, "#8E2A30"); x.save(); x.clip(m); flat(x, oval(0, 8, 4, 2.6), "#F48A90"); x.restore(); }); } },
+  };
+  const find = id => SAND[id] || LIST[id];
   function fillTeeth(x) { flat(x, soft([[-2, 11], [2, 11], [2, 15], [-2, 15]]), "#FFFFFF"); line(x, fade("#B98A80", 0.6), 0.3, 0, 11.5, 0, 14.6); }
 
   // ------------------------------------------------ bodies
@@ -225,6 +271,7 @@ const Critters = (() => {
     const c = a.c;
     if (a.tail === "curl") { const p = new Path2D(); p.moveTo(62, by + 14); p.bezierCurveTo(84, by + 16, 86, by - 2, 78, by - 9); x.lineCap = "round"; x.lineWidth = 6.4; x.strokeStyle = mix(c, "#6B2E1E", 0.3); x.stroke(p); x.lineWidth = 4.6; x.strokeStyle = c; x.stroke(p); }
     if (a.tail === "tuft") { line(x, a.c, 3.4, 62, by + 14, 84, by + 15, 82, by - 1); paint(x, fur(82, by - 4, 5, 6, [[270, 4, 10, 24], [235, 3, 0, 20], [305, 3, 0, 20]]), a.ear, [76, by - 11, 12, 14], { n: 12 }); }
+    if (a.tail === "shell") { const p = oval(50, by - 1, 30, 25); paint(x, p, a.ear, [20, by - 26, 60, 50], { n: 50 }); x.save(); x.clip(p); for (const k of [-1, 1]) { line(x, fade("#5A3A1E", 0.7), 1.1, 50 + k * 18, by - 22, 50 + k * 21, by, 50 + k * 17, by + 22); for (const d of [-13, 1, 14]) line(x, fade("#5A3A1E", 0.7), 1.1, 50 + k * 19, by + d, 50 + k * 31, by + d + 1); } x.lineWidth = 3; x.strokeStyle = fade("#E9C98A", 0.8); x.stroke(p); x.restore(); }
     if (a.tail === "puff") paint(x, fur(68, by + 12, 7, 6.5, [[0, 2, 8, 20], [40, 2, 8, 20], [-40, 2, 8, 20]]), "#FFFBF3", [61, by + 5, 14, 14], { n: 8, deep: 0.3 });
     if (a.tail === "stub") paint(x, soft([[60, by + 12], [72, by + 4], [80, by - 4], [82, by + 2], [74, by + 14], [64, by + 18]]), c, [60, by - 4, 22, 22], { n: 10 });
     if (a.tail === "bushy" || a.tail === "ringed") {
@@ -263,6 +310,7 @@ const Critters = (() => {
     const p = fur(0, 0, rx, ry, a.tufts || (a.smooth ? [[264, 4, 10], [277, 4.5, 10]] : HEADFUR), 0.06, a.sq || 2.15);
     paint(x, p, a.c, [-rx, -ry, rx * 2, ry * 2], { n: a.smooth ? 24 : 90, lo: a.lo, deep: 0.5 });
     if (a.mask) { x.save(); x.clip(p); a.mask(x); x.restore(); }
+    if (a.over) a.over(x);
     a.face(x); if (a.earsOver) ears();
     if (a.flower) { const [u, v] = a.flower, k = Math.sign(u); leaf(x, u, v, 10, 3, k * 72, "#8DB84E"); flower(x, u, v, 7.2, "#FFFDF4", 12); }
     if (a.prop === "orange") { paint(x, oval(0, -ry - 4.5, 7, 6.2), "#F5962E", [-7, -ry - 11, 14, 13], { n: 0 }); for (let i = 0; i < 6; i++) flat(x, oval(-3 + i * 1.3, -ry - 5 + (i % 3) * 1.6, 0.35, 0.35), "#C9651A"); leaf(x, 0, -ry - 10, 7, 2.6, 62, "#5E9A44"); }
@@ -278,16 +326,32 @@ const Critters = (() => {
   }
   function onHead(x, a, f) { const hy = a.hy || 53; x.save(); x.translate(50, hy); x.rotate(deg(a.tilt || 0)); f(); x.restore(); }
 
+  const fitted = (x, a, f) => { const k = a.fit || 1; x.save(); x.translate(50, 104); x.scale(k, k); x.translate(a.shift || -50, -104); f(); x.restore(); };
+  /** just the animal, no scene */
+  function figure(x, a) {
+    if (a.custom) { fitted(x, a, () => { a.custom(x); a.face(x); }); return; }
+    const hy = a.hy || 53; body(x, a, hy); prop(x, a, hy);
+    if (a.prop === "scarf") { paint(x, soft([[30, hy + 19], [50, hy + 25], [70, hy + 19], [71, hy + 26], [50, hy + 33], [29, hy + 26]]), "#E4573F", [29, hy + 18, 42, 15], { n: 20 }); paint(x, soft([[58, hy + 26], [66, hy + 24], [68, hy + 42], [60, hy + 43]]), "#E4573F", [58, hy + 25, 10, 18], { n: 8 }); }
+    if (a.collar) { paint(x, soft([[34, hy + 20], [50, hy + 25], [66, hy + 20], [66, hy + 24], [50, hy + 30], [34, hy + 24]]), a.collar, [34, hy + 19, 32, 11], { n: 8 }); paint(x, oval(50, hy + 30, 3, 3), "#F7C548", [47, hy + 27, 6, 6], { n: 0 }); }
+    if (a.chin) paint(x, fur(50, hy + 25, 12, 6, [[60, 3, 6, 20], [90, 3.5, 6, 20], [120, 3, 6, 20]]), a.chin, [38, hy + 19, 24, 14], { n: 6, deep: 0.25 });
+    onHead(x, a, () => head(x, a));
+  }
   return {
-    LIST,
+    LIST, SAND,
     /** the whole page; x is already scaled so the page is 100 x 120 */
-    draw(x, id) {
-      const a = LIST[id], hy = a.hy || 53, seed = Object.keys(LIST).indexOf(id) * 17 + 3;
-      back(x, a, seed); ground(x, a, seed); glow(x, 50, 108, 30, "#1A2A20", 0.35); body(x, a, hy); prop(x, a, hy);
-      if (a.prop === "scarf") { paint(x, soft([[30, hy + 19], [50, hy + 25], [70, hy + 19], [71, hy + 26], [50, hy + 33], [29, hy + 26]]), "#E4573F", [29, hy + 18, 42, 15], { n: 20 }); paint(x, soft([[58, hy + 26], [66, hy + 24], [68, hy + 42], [60, hy + 43]]), "#E4573F", [58, hy + 25, 10, 18], { n: 8 }); }
-      if (a.collar) { paint(x, soft([[34, hy + 20], [50, hy + 25], [66, hy + 20], [66, hy + 24], [50, hy + 30], [34, hy + 24]]), a.collar, [34, hy + 19, 32, 11], { n: 8 }); paint(x, oval(50, hy + 30, 3, 3), "#F7C548", [47, hy + 27, 6, 6], { n: 0 }); }
-      if (a.chin) paint(x, fur(50, hy + 25, 12, 6, [[60, 3, 6, 20], [90, 3.5, 6, 20], [120, 3, 6, 20]]), a.chin, [38, hy + 19, 24, 14], { n: 6, deep: 0.25 });
-      onHead(x, a, () => head(x, a)); front(x, a, seed); grain(x, seed);
+    draw(x, id) { const a = LIST[id], seed = Object.keys(LIST).indexOf(id) * 17 + 3; back(x, a, seed); ground(x, a, seed); glow(x, 50, 108, 30, "#1A2A20", 0.35); figure(x, a); front(x, a, seed); grain(x, seed); },
+    figure(x, id, shapeOnly) { plain = !!shapeOnly; figure(x, find(id)); plain = false; },
+    /** eyes, cheeks, nose and smile by themselves */
+    face(x, id) { const a = find(id); rosy = true; a.custom ? fitted(x, a, () => a.face(x)) : onHead(x, a, () => a.face(x)); rosy = false; },
+    /** a quiet beach for the sand animals to sit on */
+    beach(x) {
+      const r = dice(77), g = x.createLinearGradient(0, 0, 0, 84); g.addColorStop(0, "#F9D9B8"); g.addColorStop(0.6, "#F8C9B4"); g.addColorStop(1, "#F3B7A8"); x.fillStyle = g; x.fillRect(-1, -1, 102, 122);
+      glow(x, 50, 50, 60, "#FFF6DC", 0.85); for (const [u, v, s] of [[16, 16, 9], [82, 11, 11], [92, 30, 7]]) { for (const [d, e, q] of [[-0.8, 0.1, 0.6], [0, -0.25, 0.85], [0.85, 0.1, 0.55]]) flat(x, oval(u + d * s, v + e * s, s * q, s * q * 0.62), "#FFF8EC", 0.75); }
+      x.fillStyle = "#8CC7CC"; x.fillRect(-1, 80, 102, 20); x.fillStyle = "#6FB3BF"; x.fillRect(-1, 80, 102, 3); for (let i = 0; i < 12; i++) { const u = r() * 95, v = 83 + r() * 10; line(x, "rgba(255,255,255,0.5)", 0.6, u, v, u + 4, v - 0.8, u + 8, v); }
+      paint(x, oval(50, 116, 78, 21), "#F0CF98", [-20, 95, 140, 40], { hi: "#FFF0C8", lo: "#B98050", n: 120 }); line(x, "rgba(255,255,255,0.75)", 1.4, -4, 99.5, 50, 91.5, 104, 99.5);
+      for (const k of [-1, 1]) for (let i = 0; i < 5; i++) leaf(x, 50 + k * 55, 2 + i * 3, 34 - i * 2, 5, k * (-62 - i * 17), mix("#6FA878", "#3F7F6C", r()));
+      flat(x, oval(13, 110, 4.6, 1.2), "#9A6A48", 0.3); x.save(); x.translate(13, 107); for (let i = 0; i < 5; i++) { x.rotate(TAU / 5); flat(x, soft([[-1.7, 0], [-0.9, -4.4], [0, -5.6], [0.9, -4.4], [1.7, 0]]), "#EE7F5E"); } flat(x, oval(0, 0, 1.7, 1.7), "#F59A78"); x.restore();
+      paint(x, soft([[82, 112], [81, 106], [87, 102], [93, 106], [92, 112], [87, 114]]), "#F4B9B0", [81, 102, 12, 12], { n: 0 }); for (const d of [-3.4, -1.2, 1.2, 3.4]) line(x, "rgba(170,90,90,0.5)", 0.5, 87, 112.6, 87 + d, 105 + Math.abs(d) * 0.3); grain(x, 77);
     },
     ears(x, id) { const a = LIST[id]; onHead(x, a, () => head(x, a, "ears")); },
     /** where a spot on the face lands on the page */

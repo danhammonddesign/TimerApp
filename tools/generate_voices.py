@@ -32,6 +32,7 @@ def main():
     ap.add_argument("--model", default="kokoro-v1.0.onnx")
     ap.add_argument("--voices", default="voices-v1.0.bin")
     ap.add_argument("--only", help="only this theme id")
+    ap.add_argument("--line", help="only these lines, separated by commas (e.g. intro,finale)")
     ap.add_argument("--voice", help="override narrator voice (e.g. af_sky)")
     args = ap.parse_args()
 
@@ -44,6 +45,8 @@ def main():
             continue
         voice = args.voice or cfg["voice"]
         for key, text in cfg["lines"].items():
+            if args.line and key not in args.line.split(","):
+                continue
             samples, sr = kokoro.create(text, voice=voice, speed=cfg.get("speed", 1.0), lang="en-us")
             # trim silence and add a tiny fade so clips start instantly and end cleanly
             samples = np.asarray(samples, dtype=np.float32)
