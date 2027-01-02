@@ -154,9 +154,11 @@ const rewards = {
 rewards.init();
 
 // ============================================================ audio (Web Audio)
+// each theme's tune (web/music, made by tools/music): 32 bars of 4 beats at this speed
+const MUSIC_BPM = { marble: 120, sand: 108, tiles: 116, space: 124, ocean: 116, dino: 112, rainbow: 120, robot: 126 };
 const AudioEngine = {
   ctx: null, master: null, musicGain: null, buffers: {}, pending: {}, music: null, voice: null, queue: [],
-  speaking: false, rate: 1, musicVol: 0.45, duckVol: 0.12,
+  speaking: false, rate: 1, musicVol: 0.38, duckVol: 0.09,
   init() {
     if (this.ctx) return;
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -173,13 +175,16 @@ const AudioEngine = {
     if (!this.pending[file]) {
       this.pending[file] = fetch("audio/" + file).then(r => r.arrayBuffer())
         .then(b => new Promise((ok, bad) => this.ctx.decodeAudioData(b, ok, bad)))
-        .then(buf => (this.buffers[file] = buf))
+        .then(buf => { if (this.pending[file]) this.buffers[file] = buf; return buf; })
         .catch(() => null);
     }
     return this.pending[file];
   },
   loadTheme(id) {
-    return Promise.all([this.load("music_" + id + ".wav"), ...VOICE_LINES.map(l => this.load("voice_" + id + "_" + l + ".mp4"))]);
+    // a minute of unpacked music is ~20 MB, so only keep the current theme's
+    const mine = "music_" + id + ".mp3";
+    for (const f of Object.keys(this.pending)) if (f.startsWith("music_") && f !== mine) { delete this.pending[f]; delete this.buffers[f]; }
+    return Promise.all([this.load(mine), ...VOICE_LINES.map(l => this.load("voice_" + id + "_" + l + ".mp4"))]);
   },
   play(name, vol = 1) {
     const buf = this.buffers["sfx_" + name + ".wav"];
@@ -222,10 +227,12 @@ const AudioEngine = {
   },
   startMusic(id) {
     this.stopMusic();
-    const buf = this.buffers["music_" + id + ".wav"];
+    const buf = this.buffers["music_" + id + ".mp3"];
     if (!settings.music || !buf || !this.ctx) return;
     const src = this.ctx.createBufferSource();
     src.buffer = buf; src.loop = true; src.connect(this.musicGain);
+    // the file runs half a second past the end of the tune, so a stretch exactly one tune long loops with no gap
+    src.loopStart = 0.2; src.loopEnd = 0.2 + 128 * 60 / MUSIC_BPM[id];
     this.musicGain.gain.cancelScheduledValues(this.ctx.currentTime);
     this.musicGain.gain.setValueAtTime(0, this.ctx.currentTime);
     this.musicGain.gain.linearRampToValueAtTime(this.speaking ? this.duckVol : this.musicVol, this.ctx.currentTime + 1);

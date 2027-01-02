@@ -111,7 +111,12 @@ Your kid's name works too — e.g. `"intro": "Welcome aboard, Captain Maya!"`.
 
 ## Sound effects & music
 
-Every sound effect and music loop is **synthesized from math** by `tools/generate_sfx.py`
+The web app's music is eight original tunes, one per theme, played on **recordings of real instruments** from two
+free, public-domain (CC0) collections: [VCSL](https://github.com/sgossner/VCSL) and
+[VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE). The tunes are written in `tools/music/scores.py`;
+`python3 tools/music/render.py` plays them into `web/music/` (its first lines say what it needs).
+
+Every sound effect, and the iPhone project's simpler music loops, are **synthesized from math** by `tools/generate_sfx.py`
 (chimes, sparkles, countdown beeps, whoosh, explosion, gift rattle, pop, fanfare, and a chiptune loop
 per theme), so they're 100% original with no license strings attached. Tweak and re-run `python3 tools/generate_sfx.py`.
 

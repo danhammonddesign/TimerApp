@@ -5,7 +5,7 @@
 
 web/index.html is written without <html>/<head> (the Claude artifact host adds those),
 so this wraps it in a full page, copies app.js and the audio (voice .m4a -> .mp4,
-which is what the page loads), and adds a Home Screen icon + web app manifest.
+which is what the page loads, and the music in web/music), and adds a Home Screen icon + web app manifest.
 """
 import json, pathlib, shutil
 
@@ -40,10 +40,14 @@ def main():
         shutil.rmtree(audio)
     audio.mkdir()
     for f in sorted(AUDIO.iterdir()):
+        if f.name.startswith("music_"):
+            continue    # the iPhone app's simple loops; the web app has recorded instruments instead
         if f.suffix == ".wav":
             shutil.copy(f, audio / f.name)
         elif f.suffix == ".m4a":
             shutil.copy(f, audio / (f.stem + ".mp4"))
+    for f in sorted((WEB / "music").glob("*.mp3")):
+        shutil.copy(f, audio / f.name)
     for icon in ("icon-180.png", "icon-512.png"):
         if (WEB / icon).exists():
             shutil.copy(WEB / icon, OUT / icon)
