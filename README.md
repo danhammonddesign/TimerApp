@@ -21,12 +21,12 @@ the side of the mouth being brushed, scrubs with a toothbrush and wears a costum
 - **8 themes** kids pick from: 🔴 Marble Drop, 🏜️ Sand Art, 🧩 Secret Picture, 🚀 Rocket Brush, 🐠 Ocean Dive,
   🦖 Dino Stomp, 🦄 Unicorn Magic, 🤖 Robot Power.
 - **Each new theme has its own kind of timer:**
-  - *Marble Drop* — a plinko board: marbles bounce down the pegs and pile up; the board is completely full the moment time runs out.
+  - *Marble Drop* — a plinko board: marbles bounce down the pegs and pile up row by row into a picture (ice cream, ladybug, rainbow, mushroom, hot air balloon, butterfly, watermelon, snowman; a different one each time), finished the moment time runs out.
   - *Sand Art* — rainbow sand pours into a mystery jar shaped like one of 16 animals (cat, penguin, bunny, shark, frog, owl, pig, puppy, octopus, turtle, fox, bear, elephant, fish, mouse, whale), a new one each time. Every brushing zone adds a new color layer.
   - *Ocean Dive* — the same sand timer, in a crab-shaped jar.
   - *Rocket Brush* (web) — a spaceship cockpit: stars and comets stream past the window, the Moon, Mars and Jupiter grow closer and fly by, Planet Zoom fills the window on arrival, and a big gauge counts down the miles left.
   - *Dino Stomp* (web) — a coloring book: a crayon colors in a T. rex, triceratops, stegosaurus or long-neck, part by part, until the page is done.
-  - *Secret Picture* — a 5×6 grid of tiles; every few seconds one wobbles and flips away. When time's up, a cute cat or puppy is revealed.
+  - *Secret Picture* — a 10×12 grid of little tiles that wobble and flip away one by one, leaving the eyes and ears for last. When time's up, a cute animal is revealed.
   - The other themes use the big countdown ring with Chompy inside.
   Each one has its own colors, floating background art, hero character, music loop and **its own narrator voice**.
 - **Spoken brushing coaching** made with [Kokoro TTS](https://github.com/hexgrad/kokoro) (Apache-2.0).

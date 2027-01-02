@@ -11,9 +11,9 @@ const P = {
 };
 const S = (theme, list) => list.map((s, i) => ({ id: theme + "-" + i, emoji: s[0], name: s[1], rarity: s[2] }));
 const THEMES = [
-  { id: "marble", name: "Marble Drop", tagline: "Fill the whole board with marbles!", costume: "propeller", timer: "plinko",
+  { id: "marble", name: "Marble Drop", tagline: "Fill the board to make a marble picture!", costume: "propeller", timer: "plinko",
     bg: ["#1B2A4A", "#0F1830"], primary: P.red, lip: P.redLip, light: "#FF9A9A", text: "#FFFFFF",
-    shapes: [P.red, P.yellow, P.blue, P.green], finale: "Board full!",
+    shapes: [P.red, P.yellow, P.blue, P.green], finale: "Picture complete!",
     stickers: S("marble", [["🎱","Eight Ball","common"],["🎯","Bullseye","common"],["🪀","Yo-yo","common"],["🔮","Crystal Orb","rare"],["🧿","Lucky Eye","rare"],["💎","Diamond Marble","legendary"]]) },
   { id: "sand", name: "Sand Art", tagline: "Fill the jar with rainbow sand!", costume: "sunHat", timer: "sandJar", jarPets: ["cat", "penguin", "bunny", "shark", "frog", "owl", "pig", "dog", "octopus", "turtle", "fox", "bear", "elephant", "fish", "mouse", "whale"], mystery: true,
     bg: ["#2A1E4A", "#160F2C"], primary: P.teal, lip: P.tealLip, light: "#8FF0E6", text: "#FFFFFF",
@@ -49,7 +49,7 @@ const VARIANT_NAMES = { cat: "Kitty", dog: "Puppy", shark: "Shark", crab: "Crab"
   penguin: "Penguin", pig: "Piggy", frog: "Frog", elephant: "Elephant", fox: "Fox", mouse: "Mouse", octopus: "Octopus", whale: "Whale" };
 /** which jar animal / hidden picture each theme uses next; they take turns */
 const variants = {
-  list(theme) { return theme.timer === "sandJar" ? theme.jarPets : theme.timer === "tiles" ? PICTURES : theme.timer === "coloring" ? DINO_ORDER : theme.timer === "bricks" ? BUILD_ORDER : theme.timer === "tube" ? TUBE_ORDER : theme.timer === "blocks" ? BLOCK_ORDER : []; },
+  list(theme) { return theme.timer === "sandJar" ? theme.jarPets : theme.timer === "tiles" ? PICTURES : theme.timer === "plinko" ? MARBLE_ORDER : theme.timer === "coloring" ? DINO_ORDER : theme.timer === "bricks" ? BUILD_ORDER : theme.timer === "tube" ? TUBE_ORDER : theme.timer === "blocks" ? BLOCK_ORDER : []; },
   index(theme) { const l = this.list(theme); return l.length ? (store.get("variant." + theme.id, 0) % l.length + l.length) % l.length : 0; },
   current(theme) { return this.list(theme)[this.index(theme)]; },
   advance(theme) { if (this.list(theme).length) store.set("variant." + theme.id, this.index(theme) + 1); },
@@ -546,9 +546,64 @@ function drawRing(ctx, w, h, sess, t) {
 }
 
 // ---- Marble Drop: plinko board that is exactly full when time runs out
+// The marbles come to rest as a picture. Each one is painted flat on a 100 x 100 square (y runs a little past
+// both ends on tall boards), then every marble takes the main color of the spot it lands on.
+const MARBLE_PICS = {
+  icecream: { bg: "#1E5F8C", draw(c) {
+    poly(c, [[28, 52], [72, 52], [50, 100]], "#E8A04C"); poly(c, [[44, 52], [56, 52], [50, 84]], "#C97F2E");
+    circ(c, 34, 42, 17, "#FF7EB6"); circ(c, 66, 42, 17, "#7FE0C3"); circ(c, 50, 24, 18, "#FFF4D6"); circ(c, 50, 4, 7, "#FF4B4B"); } },
+  ladybug: { bg: "#2F8F3A", draw(c) {
+    for (const k of [-1, 1]) { capsule(c, 50 + k * 15, 7, 6, 20, "#1F2B33", k * 35); for (const y of [45, 64, 82]) capsule(c, 50 + k * 42, y, 18, 6, "#1F2B33", 0); }
+    circ(c, 50, 24, 19, "#1F2B33"); ell(c, 50, 60, 38, 36, "#FF4B4B"); c.fillStyle = "#1F2B33"; c.fillRect(47, 26, 6, 70);
+    for (const k of [-1, 1]) { circ(c, 50 + k * 19, 46, 7.5, "#1F2B33"); circ(c, 50 + k * 21, 70, 7.5, "#1F2B33"); circ(c, 50 + k * 9, 19, 4.5, "#FFFFFF"); } } },
+  rainbow: { bg: "#2C6FB5", draw(c) {
+    ["#FF4B4B", "#FF9600", "#FFD900", "#58CC02", "#49C0F8", "#B066F0"].forEach((col, i) => { c.beginPath(); c.arc(50, 74, 49 - i * 6.5, Math.PI, 0); c.closePath(); c.fillStyle = col; c.fill(); });
+    c.beginPath(); c.arc(50, 74, 10, Math.PI, 0); c.fillStyle = "#2C6FB5"; c.fill();
+    for (const x of [17, 83]) { circ(c, x - 9, 80, 9, "#FFFFFF"); circ(c, x + 9, 80, 9, "#FFFFFF"); circ(c, x, 74, 11, "#FFFFFF"); } } },
+  mushroom: { bg: "#3F9B4F", draw(c) {
+    fillRR(c, 32, 50, 36, 46, 10, "#FFE3B8"); c.beginPath(); c.ellipse(50, 56, 46, 48, 0, Math.PI, 0); c.closePath(); c.fillStyle = "#FF4B4B"; c.fill();
+    circ(c, 50, 26, 10, "#FFFFFF"); circ(c, 22, 44, 8, "#FFFFFF"); circ(c, 78, 44, 8, "#FFFFFF");
+    for (const x of [42, 58]) ell(c, x, 70, 3.6, 6, "#1F2B33"); } },
+  balloon: { bg: "#49B6EE", draw(c) {
+    poly(c, [[26, 56], [74, 56], [60, 78], [40, 78]], "#FF9600"); circ(c, 50, 34, 36, "#FF4B4B"); ell(c, 50, 34, 24, 36, "#FFD900"); ell(c, 50, 34, 10, 36, "#B066F0");
+    fillRR(c, 38, 80, 24, 17, 3, "#8B5A2B"); } },
+  butterfly: { bg: "#7CCB4B", draw(c) {
+    for (const k of [-1, 1]) { ell(c, 50 + k * 26, 32, 23, 27, "#B066F0", k * 0.5); ell(c, 50 + k * 21, 72, 18, 20, "#FF7EB6", -k * 0.4); circ(c, 50 + k * 28, 31, 10, "#FFD900"); circ(c, 50 + k * 22, 73, 7, "#FFFFFF"); capsule(c, 50 + k * 8, 6, 5, 18, "#1F2B33", k * 25); }
+    capsule(c, 50, 52, 10, 76, "#1F2B33"); } },
+  watermelon: { bg: "#FFC84A", draw(c) {
+    c.beginPath(); c.arc(50, 26, 50, 0, Math.PI); c.closePath(); c.fillStyle = "#2F9E36"; c.fill();
+    c.beginPath(); c.arc(50, 26, 42, 0, Math.PI); c.closePath(); c.fillStyle = "#D9F7C9"; c.fill();
+    c.beginPath(); c.arc(50, 26, 35, 0, Math.PI); c.closePath(); c.fillStyle = "#FF4B5C"; c.fill();
+    for (const [x, y] of [[30, 35], [50, 35], [70, 35], [40, 48], [60, 48]]) circ(c, x, y, 4.6, "#1F2B33"); } },
+  snowman: { bg: "#2C5FA8", draw(c) {
+    circ(c, 50, 76, 27, "#FFFFFF"); circ(c, 50, 38, 20, "#FFFFFF"); c.fillStyle = "#1F2B33"; c.fillRect(28, 17, 44, 7); c.fillRect(36, -4, 28, 22);
+    c.fillStyle = "#FF4B4B"; c.fillRect(30, 52, 40, 8); c.fillRect(60, 54, 9, 22); c.fillStyle = "#FF4B4B"; c.fillRect(36, 11, 28, 6);
+    for (const x of [41, 59]) circ(c, x, 33, 4.6, "#1F2B33"); circ(c, 50, 43, 4.6, "#FF9600"); for (const y of [72, 86]) circ(c, 48, y, 4.6, "#1F2B33"); } },
+};
+const MARBLE_ORDER = ["icecream", "ladybug", "rainbow", "mushroom", "balloon", "butterfly", "watermelon", "snowman"];
+function poly(ctx, pts, fill) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
+/** the color each marble needs: the one covering most of its spot */
+function marblePaint(id, slots, w, h, d) {
+  const pic = MARBLE_PICS[id], c = document.createElement("canvas"); c.width = Math.round(w); c.height = Math.round(h);
+  const x = c.getContext("2d", { willReadFrequently: true }), k = Math.min(w * 0.94, h * 0.84) / 100;
+  x.fillStyle = pic.bg; x.fillRect(0, 0, w, h);
+  x.translate(w / 2 - 50 * k, h * 0.53 - 50 * k); x.scale(k, k); pic.draw(x);
+  const px = x.getImageData(0, 0, c.width, c.height).data;
+  return slots.map(([sx, sy]) => {
+    const votes = {};
+    for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) {
+      const u = Math.round(sx + a * d * 0.13), v = Math.round(sy + b * d * 0.13);
+      if (u < 0 || v < 0 || u >= c.width || v >= c.height) continue;
+      const i = (v * c.width + u) * 4, col = "#" + [px[i], px[i + 1], px[i + 2]].map(n => n.toString(16).padStart(2, "0")).join("");
+      votes[col] = (votes[col] || 0) + 1;
+    }
+    const main = Object.keys(votes).sort((p, q) => votes[q] - votes[p])[0] || pic.bg;
+    return [main, shade(main)];
+  });
+}
 let plinkoCache = null;
-function plinkoModel(w, h, duration) {
-  const key = [Math.round(w), Math.round(h), duration].join();
+function plinkoModel(w, h, duration, pet) {
+  const key = [Math.round(w), Math.round(h), duration, pet].join();
   if (plinkoCache && plinkoCache.key === key) return plinkoCache;
   const rnd = seeded(42), d = Math.max(14, Math.min(w / 16, h / 15));
   const cols = Math.floor(w / d), x0 = (w - cols * d) / 2 + d / 2, slots = [];
@@ -562,7 +617,7 @@ function plinkoModel(w, h, duration) {
     const ms = []; for (let m = 1; m < maxM; m++) if (m % 2 === (pr % 2 === 0 ? 1 : 0)) ms.push(m);
     pegRows.push({ y: py, ms }); ms.forEach(m => pegs.push([mx + m * d, py]));
   }
-  const finish = duration * 0.985, marbles = [];
+  const finish = duration * 0.985, marbles = [], paint = marblePaint(pet, slots, w, h, d);
   slots.forEach((slot, i) => {
     const rows = pegRows.filter(r => r.y < slot[1] - d * 0.9);
     let pts;
@@ -583,7 +638,7 @@ function plinkoModel(w, h, duration) {
     }
     const land = (i + 1) / slots.length * finish; let fall = cum[cum.length - 1];
     if (fall > land) { cum = cum.map(c => c * land / fall); fall = land; }
-    marbles.push({ slot, pts, cum, land, start: land - fall, color: Math.floor(rnd() * 7) });
+    marbles.push({ slot, pts, cum, land, start: land - fall, color: paint[i] });
   });
   return (plinkoCache = { key, d, pegs, marbles, finish });
 }
@@ -603,11 +658,11 @@ function drawMarble(ctx, x, y, r, ci) {
 function drawPlinko(ctx, w, h, sess) {
   fillRR(ctx, 0, 5, w, h - 5, 24, P.border); fillRR(ctx, 0, 0, w, h - 5, 24, P.card);
   rrect(ctx, 2, 2, w - 4, h - 9, 22); ctx.lineWidth = 4; ctx.strokeStyle = P.border; ctx.stroke();
-  const iw = w - 20, ih = h - 25, m = plinkoModel(iw, ih, sess.duration), e = sess.elapsed;
+  const iw = w - 20, ih = h - 25, m = plinkoModel(iw, ih, sess.duration, sess.pet), e = sess.elapsed;
   ctx.save(); rrect(ctx, 10, 10, iw, ih, 16); ctx.clip(); ctx.translate(10, 10);
   const pr = m.d * 0.17;
   for (const [x, y] of m.pegs) { circ(ctx, x, y + 2, pr, P.border); ctx.globalAlpha = 0.85; circ(ctx, x, y, pr, "#fff"); ctx.globalAlpha = 1; }
-  for (const mb of m.marbles) { if (mb.start > e) break; const [x, y] = marblePos(mb, e, m.d); drawMarble(ctx, x, y, m.d / 2, mb.color); }
+  for (const mb of m.marbles) { if (mb.start > e) break; const [x, y] = marblePos(mb, e, m.d); drawMarbleC(ctx, x, y, m.d / 2, mb.color[0], mb.color[1]); }
   ctx.restore();
   const landed = Math.floor(Math.min(Math.max(e / m.finish, 0), 1) * m.marbles.length);
   if (landed > (sess.landed || 0)) AudioEngine.playQuiet("clack", 0.06);
@@ -928,11 +983,27 @@ function drawTileCover(ctx, theme, i, cx, cy, size, scaleX, deg, font = 26, corn
   ctx.fillStyle = theme.lip; ctx.fillText("?", 0, 2 + 2); ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.fillText("?", 0, 2);
   ctx.restore();
 }
+/** Which tile flips when: still a surprise each time, but the giveaway parts are kept for the end: eyes late, ears last. */
+function tileOrder(pet, bw, bh, cols, rows, rnd) {
+  const s = Math.min(bw * 1.08, bh * 0.86), fx = bw / 2 - s / 2, fy = bh * 0.56 - s / 2, tile = bw / cols, when = [];
+  // the animal by itself, 10 pixels to a tile, to see which tiles it touches
+  const c = document.createElement("canvas"); c.width = cols * 10; c.height = rows * 10;
+  const x = c.getContext("2d", { willReadFrequently: true }); x.scale(10 / tile, 10 / tile); drawPetFace(x, pet, fx, fy, s);
+  for (let i = 0; i < cols * rows; i++) {
+    const col = i % cols, row = Math.floor(i / cols), px = x.getImageData(col * 10, row * 10, 10, 10).data;
+    let touch = 0; for (let k = 3; k < px.length; k += 4) if (px[k] > 60) touch++;
+    const u = ((col + 0.5) * tile - fx) / s, v = ((row + 0.5) * tile - fy) / s;   // place on the face, 0..1
+    const top = v < 0.42, ear = touch > 3 && (top || (pet === "dog" && Math.abs(u - 0.5) > 0.22 && v < 0.74));
+    const eyes = Math.abs(v - 0.5) < 0.12 && Math.abs(Math.abs(u - 0.5) - 0.15) < 0.13, nose = Math.hypot(u - 0.5, v - 0.68) < 0.14;
+    when.push([i, ear ? 0.85 + rnd() * 0.15 : eyes ? 0.74 + rnd() * 0.24 : top ? 0.3 + rnd() * 0.7 : nose ? 0.45 + rnd() * 0.25 : rnd() * 0.7]);
+  }
+  return when.sort((a, b) => a[1] - b[1]).map(x => x[0]);
+}
 function drawTiles(ctx, w, h, sess, t) {
-  const cols = 5, rows = 6, n = cols * rows, tile = Math.min(w / cols, (h - 6) / rows);
+  const cols = 10, rows = 12, n = cols * rows, tile = Math.min(w / cols, (h - 6) / rows);
   const bw = tile * cols, bh = tile * rows, bx = (w - bw) / 2, by = (h - 6 - bh) / 2;
   if (!sess.tileEnds) {
-    const order = shuffle([...Array(n).keys()], seeded(sess.seed)), finish = sess.duration * 0.985;
+    const order = tileOrder(sess.pet, bw, bh, cols, rows, seeded(sess.seed)), finish = sess.duration * 0.985;
     sess.tileEnds = []; order.forEach((tileIdx, rank) => (sess.tileEnds[tileIdx] = (rank + 1) / n * finish));
   }
   const ends = sess.tileEnds, e = sess.elapsed, FL = 0.45, WB = 0.8, pic = petPicture(sess.pet, bw, bh);
@@ -955,11 +1026,11 @@ function drawTiles(ctx, w, h, sess, t) {
     if (f >= 0.5) continue;
     const wob = f <= 0 && e > ends[i] - FL - WB;
     const cx = bx + tile * (i % cols + 0.5), cy = by + tile * (Math.floor(i / cols) + 0.5);
-    drawTileCover(ctx, sess.theme, i, cx, cy, (tile - 6) * (wob ? 1.06 : 1), Math.cos(Math.max(f, 0) * Math.PI), wob ? Math.sin(t * 30) * 6 : 0);
+    drawTileCover(ctx, sess.theme, (i % cols + Math.floor(i / cols)) % 2, cx, cy, (tile - 3) * (wob ? 1.06 : 1), Math.cos(Math.max(f, 0) * Math.PI), wob ? Math.sin(t * 30) * 6 : 0, tile * 0.5, tile * 0.2, 2.5);
   }
   rrect(ctx, bx, by, bw, bh, 22); ctx.lineWidth = 5; ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.stroke();
   const flipped = ends.filter(x => x <= e).length;
-  if (flipped > (sess.flipped || 0)) { AudioEngine.playQuiet("flip", 0.15); buzz(8); }
+  if (flipped > (sess.flipped || 0)) { AudioEngine.playQuiet("flip", 0.1); if (flipped % 4 === 0) buzz(8); }
   sess.flipped = flipped;
   return by + bh;
 }
@@ -1912,7 +1983,7 @@ function drawThemeIcon(ctx, w, h, theme, t) {
       const n = row % 2 === 0 ? 6 : 7, x0 = row % 2 === 0 ? d / 2 : 0;
       for (let c = 0; c < n; c++) drawMarble(ctx, x + x0 + c * d, y + yy, d / 2, Math.floor(rnd() * 7));
     }
-    ctx.restore(); rrect(ctx, x, y, S, S, 14); ctx.lineWidth = 3; ctx.strokeStyle = P.border; ctx.stroke(); return;
+    ctx.restore(); rrect(ctx, x, y, S, S, 14); ctx.lineWidth = 3; ctx.strokeStyle = P.border; ctx.stroke(); drawMystery(ctx, w, h, 0.5, 0.6); return;
   }
   if (theme.timer === "blocks") {     // a few blocks at the bottom of the well + question mark (no spoilers)
     const id = variants.current(theme), plan = blockPlan(id);
@@ -1948,11 +2019,10 @@ function drawThemeIcon(ctx, w, h, theme, t) {
     } else drawSandJar(ctx, pet, { x: (w - jw) / 2, y: (h - jh) / 2, w: jw, h: jh }, 0.5, t, {});
     return;
   }
-  // tiles: 3x3, all still face down, so the pet stays a secret
-  const S = Math.min(w, h), x = (w - S) / 2, y = (h - S) / 2, tl = S / 3, shown = [], pic = petPicture(variants.current(theme), S, S), dpr = pic.width / S;
+  // tiles: 5x5, all still face down, so the pet stays a secret
+  const S = Math.min(w, h), x = (w - S) / 2, y = (h - S) / 2, tl = S / 5;
   ctx.save(); rrect(ctx, x, y, S, S, 14); ctx.clip(); ctx.fillStyle = P.card; ctx.fillRect(x, y, S, S);
-  for (const i of shown) ctx.drawImage(pic, (i % 3) * tl * dpr, Math.floor(i / 3) * tl * dpr, tl * dpr, tl * dpr, x + (i % 3) * tl, y + Math.floor(i / 3) * tl, tl, tl);
-  for (let i = 0; i < 9; i++) if (!shown.includes(i)) drawTileCover(ctx, theme, i + Math.floor(i / 3) * 2, x + (i % 3 + 0.5) * tl, y + (Math.floor(i / 3) + 0.5) * tl, tl - 4, 1, 0, 15, 7, 2.5);
+  for (let i = 0; i < 25; i++) drawTileCover(ctx, theme, i, x + (i % 5 + 0.5) * tl, y + (Math.floor(i / 5) + 0.5) * tl, tl - 2.5, 1, 0, tl * 0.55, tl * 0.2, 2);
   ctx.restore(); rrect(ctx, x, y, S, S, 14); ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.stroke();
 }
 
@@ -2944,7 +3014,7 @@ const TrophyThumbs = {
 class Session {
   constructor(theme, duration) {
     this.theme = theme; this.duration = duration; this.elapsed = 0; this.zone = 0; this.paused = false; this.finished = false;
-    this.countdown = null; this.cheered = new Set(); this.cheers = shuffle(["cheer1", "cheer2", "cheer3"]);
+    this.countdown = null; this.cheered = new Set(); this.cheers = theme.timer === "tiles" ? ["cheer1", "cheer3", "cheer2"] : shuffle(["cheer1", "cheer2", "cheer3"]);   // the nose shows up late
     this.seed = Math.floor(Math.random() * 1e9) + 1;
     this.pet = variants.current(theme) || "cat";
   }
