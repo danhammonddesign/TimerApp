@@ -4,7 +4,7 @@
     python3 tools/build_site.py
 
 web/index.html is written without <html>/<head> (the Claude artifact host adds those),
-so this wraps it in a full page, copies app.js and the audio (voice .m4a -> .mp4,
+so this wraps it in a full page, copies app.js, critters.js and the audio (voice .m4a -> .mp4,
 which is what the page loads, and the music in web/music), and adds a Home Screen icon + web app manifest.
 """
 import json, pathlib, shutil
@@ -34,7 +34,8 @@ def main():
     page = (WEB / "index.html").read_text()
     page = page.replace('<meta name="apple-mobile-web-app-capable" content="yes">\n', "")
     (OUT / "index.html").write_text(HEAD + page + "\n</body>\n</html>\n")
-    shutil.copy(WEB / "app.js", OUT / "app.js")
+    for js in ("app.js", "critters.js"):
+        shutil.copy(WEB / js, OUT / js)
     audio = OUT / "audio"
     if audio.exists():
         shutil.rmtree(audio)

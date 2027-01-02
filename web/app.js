@@ -44,7 +44,7 @@ const THEMES = [
     shapes: [P.orange, P.border, P.blue], finale: "Picture complete!",
     stickers: S("robot", [["⚙️","Gear Spin","common"],["💡","Bright Idea","common"],["🔧","Wrench","common"],["🛰️","Satellite","rare"],["🦾","Robo Arm","rare"],["👾","Pixel Legend","legendary"]]) },
 ];
-const PICTURES = ["cat", "dog", "bunny", "panda", "fox", "frog"];
+const PICTURES = ["koala", "fox", "penguin", "sloth", "bunny", "lion", "monkey", "frog", "raccoon", "cat", "elephant", "axolotl", "panda", "owl", "hedgehog", "dog", "otter", "fawn", "redpanda", "capybara"];   // painted in critters.js
 const VARIANT_NAMES = { cat: "Kitty", dog: "Puppy", shark: "Shark", crab: "Crab", bunny: "Bunny", owl: "Owl", turtle: "Turtle", bear: "Bear", fish: "Fish",
   penguin: "Penguin", pig: "Piggy", frog: "Frog", elephant: "Elephant", fox: "Fox", mouse: "Mouse", octopus: "Octopus", whale: "Whale" };
 /** which jar animal / hidden picture each theme uses next; they take turns */
@@ -864,115 +864,15 @@ function drawSandTimer(ctx, w, h, sess, t) {
   return R.y + R.h;
 }
 
-// ---- Secret Picture: tiles flip to reveal a cat or puppy
-const picCache = {};
+// ---- Secret Picture: tiles flip to reveal a painted animal (critters.js)
+let picCache = {};
 function petPicture(pet, w, h) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2), key = [pet, Math.round(w), Math.round(h), dpr].join();
-  if (picCache[key]) return picCache[key];
+  if (picCache.key === key) return picCache.pic;
   const c = document.createElement("canvas"); c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr);
-  const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const bgCol = { cat: "#FFE8A3", dog: "#BDE8FF", bunny: "#D9F7C9", panda: "#FFD6E5", fox: "#CDEBFF", frog: "#FFF1B8" }[pet] || "#FFE8A3";
-  const rayCol = { cat: "#FFD36B", dog: "#8FD3FF", bunny: "#B4EC98", panda: "#FFB3CF", fox: "#9FD6FF", frog: "#FFE07A" }[pet] || "#FFD36B";
-  x.fillStyle = bgCol; x.fillRect(0, 0, w, h);
-  // sunburst rays fill the whole picture
-  const cx = w / 2, cy = h * 0.56, R = Math.hypot(w, h);
-  x.fillStyle = rayCol;
-  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, R, a, a + Math.PI / 16); x.closePath(); x.fill(); }
-  // soft glow behind the face
-  const glow = x.createRadialGradient(cx, cy, 0, cx, cy, Math.min(w, h) * 0.6);
-  glow.addColorStop(0, "rgba(255,255,255,0.75)"); glow.addColorStop(1, "rgba(255,255,255,0)");
-  x.fillStyle = glow; x.fillRect(0, 0, w, h);
-  // hearts and sparkles all around the edges
-  for (let i = 0; i < 18; i++) {
-    const a = hash(i * 7 + 40), b = hash(i * 13 + 41), cc = hash(i * 17 + 42);
-    const px = w * (0.04 + 0.92 * b), py = h * (0.03 + 0.94 * cc);
-    if (i % 2 === 0) { x.globalAlpha = 0.8; heart(x, px, py, 16 + a * 18, P.pink); }
-    else { x.globalAlpha = 0.9; sparkle(x, px, py, 18 + a * 14, "#fff"); }
-  }
-  x.globalAlpha = 1;
-  // the animal, as big as the picture allows
-  const s = Math.min(w * 1.08, h * 0.86);
-  drawPetFace(x, pet, cx - s / 2, cy - s / 2, s);
-  return (picCache[key] = c);
-}
-function heart(ctx, cx, cy, s, fill) {
-  ctx.save(); ctx.translate(cx, cy); ctx.scale(s / 20, s / 20); ctx.beginPath();
-  ctx.moveTo(0, 6); ctx.bezierCurveTo(-10, -2, -8, -10, 0, -5); ctx.bezierCurveTo(8, -10, 10, -2, 0, 6);
-  ctx.fillStyle = fill; ctx.fill(); ctx.restore();
-}
-function drawPetFace(ctx, pet, x, y, s) {
-  const A = (u, v) => [x + u * s, y + v * s];
-  const eyes = (v, spread) => { for (const k of [-1, 1]) { const [cx, cy] = A(0.5 + k * spread, v); ell(ctx, cx, cy, s * 0.055, s * 0.07, P.ink); circ(ctx, cx + s * 0.015, cy - s * 0.03, s * 0.02, "#fff"); } };
-  const cheeks = v => { ctx.globalAlpha = 0.6; for (const k of [-1, 1]) { const [cx, cy] = A(0.5 + k * 0.25, v); ell(ctx, cx, cy, s * 0.05, s * 0.03, P.pink); } ctx.globalAlpha = 1; };
-  if (pet === "bunny") {
-    const fur = "#F4F1FA", furLip = "#D9D2E8";
-    for (const [u, d] of [[0.36, -8], [0.64, 8]]) { ell(ctx, ...A(u, 0.22), s * 0.09, s * 0.23, fur, rad(d)); ell(ctx, ...A(u, 0.24), s * 0.045, s * 0.16, P.cheek, rad(d)); }
-    const [hx, hy] = A(0.5, 0.62); ell(ctx, hx, hy + s * 0.02, s * 0.36, s * 0.3, furLip); ell(ctx, hx, hy, s * 0.36, s * 0.3, fur);
-    eyes(0.58, 0.14); cheeks(0.7);
-    ell(ctx, ...A(0.5, 0.68), s * 0.04, s * 0.028, P.pink);
-    fillRR(ctx, ...A(0.465, 0.73), s * 0.035, s * 0.06, 3, "#fff"); fillRR(ctx, ...A(0.5, 0.73), s * 0.035, s * 0.06, 3, "#fff");
-    ctx.lineWidth = s * 0.012; ctx.strokeStyle = P.ink; ctx.lineCap = "round";
-    for (const k of [-1, 1]) { const [cx, cy] = A(0.5 + k * 0.03, 0.705); ctx.beginPath(); ctx.arc(cx, cy, s * 0.03, 0.2, Math.PI - 0.2); ctx.stroke(); }
-    ctx.lineCap = "butt";
-    return;
-  }
-  if (pet === "panda") {
-    const [hx, hy] = A(0.5, 0.58);
-    circ(ctx, ...A(0.24, 0.3), s * 0.11, P.ink); circ(ctx, ...A(0.76, 0.3), s * 0.11, P.ink);
-    ell(ctx, hx, hy + s * 0.02, s * 0.4, s * 0.34, "#D9DEE2"); ell(ctx, hx, hy, s * 0.4, s * 0.34, "#FFFFFF");
-    ell(ctx, ...A(0.35, 0.56), s * 0.09, s * 0.12, P.ink, rad(25)); ell(ctx, ...A(0.65, 0.56), s * 0.09, s * 0.12, P.ink, rad(-25));
-    for (const u of [0.36, 0.64]) { circ(ctx, ...A(u, 0.55), s * 0.035, "#fff"); circ(ctx, ...A(u, 0.555), s * 0.022, P.ink); circ(ctx, ...A(u + 0.008, 0.545), s * 0.008, "#fff"); }
-    cheeks(0.7);
-    ell(ctx, ...A(0.5, 0.67), s * 0.05, s * 0.032, P.ink);
-    ctx.lineWidth = s * 0.014; ctx.strokeStyle = P.ink; ctx.lineCap = "round";
-    for (const k of [-1, 1]) { const [cx, cy] = A(0.5 + k * 0.035, 0.71); ctx.beginPath(); ctx.arc(cx, cy, s * 0.035, 0, Math.PI); ctx.stroke(); }
-    ctx.lineCap = "butt";
-    return;
-  }
-  if (pet === "fox") {
-    const fur = "#FF8A3D", furLip = "#E06B22";
-    for (const [u, d] of [[0.24, -18], [0.76, 18]]) { tri(ctx, ...A(u, 0.26), s * 0.26, s * 0.34, fur, d); tri(ctx, ...A(u, 0.2), s * 0.11, s * 0.14, P.ink, d); }
-    ctx.beginPath(); ctx.moveTo(...A(0.1, 0.42)); ctx.quadraticCurveTo(...A(0.5, 0.18), ...A(0.9, 0.42)); ctx.quadraticCurveTo(...A(0.86, 0.72), ...A(0.5, 0.88)); ctx.quadraticCurveTo(...A(0.14, 0.72), ...A(0.1, 0.42)); ctx.closePath();
-    ctx.save(); ctx.translate(0, s * 0.02); ctx.fillStyle = furLip; ctx.fill(); ctx.restore(); ctx.fillStyle = fur; ctx.fill();
-    ctx.beginPath(); ctx.moveTo(...A(0.16, 0.56)); ctx.quadraticCurveTo(...A(0.5, 0.52), ...A(0.84, 0.56)); ctx.quadraticCurveTo(...A(0.72, 0.8), ...A(0.5, 0.88)); ctx.quadraticCurveTo(...A(0.28, 0.8), ...A(0.16, 0.56)); ctx.closePath(); ctx.fillStyle = "#FFF4E8"; ctx.fill();
-    eyes(0.5, 0.14); cheeks(0.64);
-    ell(ctx, ...A(0.5, 0.74), s * 0.045, s * 0.032, P.ink);
-    return;
-  }
-  if (pet === "frog") {
-    const g = "#7BD94A", gl = "#5BB42F";
-    for (const u of [0.3, 0.7]) { circ(ctx, ...A(u, 0.34), s * 0.14, gl); circ(ctx, ...A(u, 0.33), s * 0.14, g); circ(ctx, ...A(u, 0.33), s * 0.09, "#fff"); circ(ctx, ...A(u, 0.34), s * 0.055, P.ink); circ(ctx, ...A(u + 0.02, 0.31), s * 0.018, "#fff"); }
-    const [hx, hy] = A(0.5, 0.62); ell(ctx, hx, hy + s * 0.02, s * 0.44, s * 0.27, gl); ell(ctx, hx, hy, s * 0.44, s * 0.27, g);
-    for (const u of [0.32, 0.68]) { const [cx, cy] = A(u, 0.62); ctx.globalAlpha = 0.6; ell(ctx, cx, cy, s * 0.06, s * 0.035, P.pink); ctx.globalAlpha = 1; }
-    ctx.lineWidth = s * 0.02; ctx.strokeStyle = "#2F6B18"; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.arc(...A(0.5, 0.6), s * 0.16, 0.35, Math.PI - 0.35); ctx.stroke(); ctx.lineCap = "butt";
-    circ(ctx, ...A(0.46, 0.57), s * 0.01, "#2F6B18"); circ(ctx, ...A(0.54, 0.57), s * 0.01, "#2F6B18");
-    return;
-  }
-  if (pet === "cat") {
-    const fur = "#FFA94D", furLip = "#E88A2E";
-    for (const [u, d] of [[0.24, -14], [0.76, 14]]) { tri(ctx, ...A(u, 0.22), s * 0.3, s * 0.32, fur, d); tri(ctx, ...A(u, 0.26), s * 0.15, s * 0.17, P.cheek, d); }
-    const [hx, hy] = A(0.5, 0.6); ell(ctx, hx, hy + s * 0.02, s * 0.42, s * 0.34, furLip); ell(ctx, hx, hy, s * 0.42, s * 0.34, fur);
-    for (const k of [-1, 0, 1]) capsule(ctx, ...A(0.5 + k * 0.08, 0.32), s * 0.05, s * 0.12, furLip, k * 18);
-    ell(ctx, ...A(0.5, 0.72), s * 0.17, s * 0.11, "#FFF1DE");
-    eyes(0.56, 0.15); cheeks(0.68);
-    tri(ctx, ...A(0.5, 0.66), s * 0.08, s * 0.06, P.pink, 180);
-    ctx.lineWidth = s * 0.014; ctx.lineCap = "round"; ctx.strokeStyle = P.ink;
-    for (const k of [-1, 1]) { const [cx, cy] = A(0.5 + k * 0.035, 0.7); ctx.beginPath(); ctx.arc(cx, cy, s * 0.035, 0, Math.PI); ctx.stroke(); }
-    ctx.lineCap = "butt"; ctx.globalAlpha = 0.9;
-    for (const k of [-1, 1]) for (const tl of [-8, 6]) capsule(ctx, ...A(0.5 + k * 0.3, 0.7), s * 0.2, s * 0.012, "#fff", k * tl);
-    ctx.globalAlpha = 1;
-  } else {
-    const fur = "#E8B07A", furLip = "#C98E55", ear = "#8B5A2B";
-    const [hx, hy] = A(0.5, 0.56); ell(ctx, hx, hy + s * 0.02, s * 0.37, s * 0.35, furLip); ell(ctx, hx, hy, s * 0.37, s * 0.35, fur);
-    ctx.globalAlpha = 0.55; ell(ctx, ...A(0.66, 0.48), s * 0.1, s * 0.11, ear); ctx.globalAlpha = 1;
-    for (const [u, d] of [[0.16, 18], [0.84, -18]]) ell(ctx, ...A(u, 0.48), s * 0.11, s * 0.22, ear, rad(d));
-    ell(ctx, ...A(0.5, 0.7), s * 0.19, s * 0.14, "#fff");
-    eyes(0.5, 0.14); cheeks(0.66);
-    capsule(ctx, ...A(0.5, 0.8), s * 0.1, s * 0.14, P.tongue); capsule(ctx, ...A(0.5, 0.79), s * 0.012, s * 0.06, "#D63F52");
-    ell(ctx, ...A(0.5, 0.64), s * 0.065, s * 0.045, P.ink);
-    ctx.globalAlpha = 0.5; ell(ctx, ...A(0.48, 0.625), s * 0.02, s * 0.01, "#fff"); ctx.globalAlpha = 1;
-  }
+  const x = c.getContext("2d"); x.scale(c.width / 100, c.height / 120);
+  Critters.draw(x, pet); picCache = { key, pic: c };
+  return c;
 }
 function drawTileCover(ctx, theme, i, cx, cy, size, scaleX, deg, font = 26, corner = 12, lipOff = 4) {
   const alt = (Math.floor(i / 5) + i % 5) % 2 === 0;
@@ -983,19 +883,18 @@ function drawTileCover(ctx, theme, i, cx, cy, size, scaleX, deg, font = 26, corn
   ctx.fillStyle = theme.lip; ctx.fillText("?", 0, 2 + 2); ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.fillText("?", 0, 2);
   ctx.restore();
 }
-/** Which tile flips when: still a surprise each time, but the giveaway parts are kept for the end: eyes late, ears last. */
-function tileOrder(pet, bw, bh, cols, rows, rnd) {
-  const s = Math.min(bw * 1.08, bh * 0.86), fx = bw / 2 - s / 2, fy = bh * 0.56 - s / 2, tile = bw / cols, when = [];
-  // the animal by itself, 10 pixels to a tile, to see which tiles it touches
-  const c = document.createElement("canvas"); c.width = cols * 10; c.height = rows * 10;
-  const x = c.getContext("2d", { willReadFrequently: true }); x.scale(10 / tile, 10 / tile); drawPetFace(x, pet, fx, fy, s);
+/** Which tile flips when: still a surprise each time, but the giveaway parts are kept for the end: face and eyes late, ears last. */
+function tileOrder(pet, cols, rows, rnd) {
+  // the page is 100 x 120; draw the ears by themselves to see which tiles they touch
+  const c = document.createElement("canvas"); c.width = 100; c.height = 120;
+  const x = c.getContext("2d", { willReadFrequently: true }), tw = 100 / cols, th = 120 / rows, when = []; Critters.ears(x, pet);
+  const head = Critters.spot(pet, 0, 0), eyes = [-13, 13].map(u => Critters.spot(pet, u, 2));
   for (let i = 0; i < cols * rows; i++) {
-    const col = i % cols, row = Math.floor(i / cols), px = x.getImageData(col * 10, row * 10, 10, 10).data;
+    const col = i % cols, row = Math.floor(i / cols), px = x.getImageData(Math.round(col * tw), Math.round(row * th), Math.round(tw), Math.round(th)).data;
     let touch = 0; for (let k = 3; k < px.length; k += 4) if (px[k] > 60) touch++;
-    const u = ((col + 0.5) * tile - fx) / s, v = ((row + 0.5) * tile - fy) / s;   // place on the face, 0..1
-    const top = v < 0.42, ear = touch > 3 && (top || (pet === "dog" && Math.abs(u - 0.5) > 0.22 && v < 0.74));
-    const eyes = Math.abs(v - 0.5) < 0.12 && Math.abs(Math.abs(u - 0.5) - 0.15) < 0.13, nose = Math.hypot(u - 0.5, v - 0.68) < 0.14;
-    when.push([i, ear ? 0.85 + rnd() * 0.15 : eyes ? 0.74 + rnd() * 0.24 : top ? 0.3 + rnd() * 0.7 : nose ? 0.45 + rnd() * 0.25 : rnd() * 0.7]);
+    const u = (col + 0.5) * tw, v = (row + 0.5) * th, far = Math.hypot((u - head[0]) / 29, (v - head[1]) / 25);
+    const ear = touch > 4 && far > 0.85, eye = eyes.some(e => Math.hypot(u - e[0], v - e[1]) < 11);
+    when.push([i, ear ? 0.82 + rnd() * 0.18 : eye ? 0.74 + rnd() * 0.24 : far < 1.05 ? 0.52 + rnd() * 0.4 : v < head[1] ? 0.1 + rnd() * 0.8 : rnd() * 0.62]);
   }
   return when.sort((a, b) => a[1] - b[1]).map(x => x[0]);
 }
@@ -1003,7 +902,7 @@ function drawTiles(ctx, w, h, sess, t) {
   const cols = 10, rows = 12, n = cols * rows, tile = Math.min(w / cols, (h - 6) / rows);
   const bw = tile * cols, bh = tile * rows, bx = (w - bw) / 2, by = (h - 6 - bh) / 2;
   if (!sess.tileEnds) {
-    const order = tileOrder(sess.pet, bw, bh, cols, rows, seeded(sess.seed)), finish = sess.duration * 0.985;
+    const order = tileOrder(sess.pet, cols, rows, seeded(sess.seed)), finish = sess.duration * 0.985;
     sess.tileEnds = []; order.forEach((tileIdx, rank) => (sess.tileEnds[tileIdx] = (rank + 1) / n * finish));
   }
   const ends = sess.tileEnds, e = sess.elapsed, FL = 0.45, WB = 0.8, pic = petPicture(sess.pet, bw, bh);

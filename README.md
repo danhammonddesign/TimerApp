@@ -26,7 +26,7 @@ the side of the mouth being brushed, scrubs with a toothbrush and wears a costum
   - *Ocean Dive* — the same sand timer, in a crab-shaped jar.
   - *Rocket Brush* (web) — a spaceship cockpit: stars and comets stream past the window, the Moon, Mars and Jupiter grow closer and fly by, Planet Zoom fills the window on arrival, and a big gauge counts down the miles left.
   - *Dino Stomp* (web) — a coloring book: a crayon colors in a T. rex, triceratops, stegosaurus or long-neck, part by part, until the page is done.
-  - *Secret Picture* — a 10×12 grid of little tiles that wobble and flip away one by one, leaving the eyes and ears for last. When time's up, a cute animal is revealed.
+  - *Secret Picture* — a 10×12 grid of little tiles that wobble and flip away one by one, leaving the eyes and ears for last. When time's up, one of 20 storybook animals is revealed (koala, sloth, monkey, red panda, axolotl…), all painted in code by `web/critters.js`.
   - The other themes use the big countdown ring with Chompy inside.
   Each one has its own colors, floating background art, hero character, music loop and **its own narrator voice**.
 - **Spoken brushing coaching** made with [Kokoro TTS](https://github.com/hexgrad/kokoro) (Apache-2.0).
